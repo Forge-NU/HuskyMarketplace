@@ -4,7 +4,9 @@ Run it next to the app:
     SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... python3 worker.py
 """
 import os
+import threading
 import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import BytesIO
 
 from supabase import create_client
@@ -29,7 +31,26 @@ def check(listing):
     print(f"{result['decision'].upper():<6} {listing['title']!r}  {reason or ''}")
 
 
+class Health(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"moderation worker running\n")
+
+    def log_message(self, *args):
+        pass
+
+
+def serve_health():
+    """Hosts like Hugging Face expect a web page. Only runs when PORT is set."""
+    port = os.environ.get("PORT")
+    if port:
+        server = HTTPServer(("", int(port)), Health)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+
+
 def main():
+    serve_health()
     print("Moderation worker running. Ctrl+C to stop.")
     while True:
         for listing in client.rpc("listings_to_moderate").execute().data:
