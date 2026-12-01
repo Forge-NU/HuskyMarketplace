@@ -18,6 +18,8 @@ const uiRoutes = [
   "/account/setup",
   "/email-preview",
   "/saved",
+  "/reports",
+  "/moderation",
   "/demo/saved",
   "/sell",
   "/messages",

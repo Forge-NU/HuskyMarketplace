@@ -193,6 +193,9 @@ export default function AccountProfile({ setup = false }: { setup?: boolean }) {
             </p>
             {!setup && (
               <div className={styles.formActions}>
+                <Link className={styles.secondaryButton} href="/reports">
+                  My reports
+                </Link>
                 <Link className={styles.secondaryButton} href="/my-listings">
                   My listings
                 </Link>
