@@ -182,7 +182,9 @@ export default function UIShell({
           <nav aria-label="Footer navigation">
             <Link href="/browse">Shop</Link>
             <Link href="/sell">Sell</Link>
-            <Link href="/demo/messages?tab=offers">Offers</Link>
+            <Link href={live ? "/offers" : "/demo/messages?tab=offers"}>
+              Offers
+            </Link>
             <Link href="/saved">Saved</Link>
             <Link href="/terms">Terms</Link>
             <Link href="/privacy">Privacy</Link>
