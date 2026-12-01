@@ -133,7 +133,7 @@ export default function UIShell({
             </Link>
             <Link
               className={styles.iconButton}
-              href="/messages"
+              href={live ? "/messages" : "/demo/messages"}
               aria-label="Messages"
             >
               <Icon name="chat" className={styles.messageNavIcon} />
@@ -182,7 +182,7 @@ export default function UIShell({
           <nav aria-label="Footer navigation">
             <Link href="/browse">Shop</Link>
             <Link href="/sell">Sell</Link>
-            <Link href="/messages?tab=offers">Offers</Link>
+            <Link href="/demo/messages?tab=offers">Offers</Link>
             <Link href="/saved">Saved</Link>
             <Link href="/terms">Terms</Link>
             <Link href="/privacy">Privacy</Link>

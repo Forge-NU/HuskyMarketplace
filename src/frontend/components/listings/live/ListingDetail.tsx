@@ -171,6 +171,14 @@ export default function ListingDetail({ id }: { id: string }) {
                     {item.condition || "Condition not provided"} ·{" "}
                     {item.location || "Pickup area not provided"}
                   </p>
+                  {!owner && isApproved(item) && (
+                    <Link
+                      className={styles.primaryButton}
+                      href={`/messages?item=${item.id}`}
+                    >
+                      Message seller
+                    </Link>
+                  )}
                   {owner && (
                     <>
                       <p className={styles.notice}>
