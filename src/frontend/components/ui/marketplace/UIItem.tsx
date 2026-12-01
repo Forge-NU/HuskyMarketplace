@@ -20,6 +20,7 @@ export default function UIItem({ id }: { id: string }) {
   const [photoIndex, setPhotoIndex] = useState(0),
     [saved, setSaved] = useState(false);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Read the browser-local demo after mount.
     setItem(getListings().find((x) => x.id === Number(id)));
     setSaved(getSaved().includes(String(id)));
   }, [id]);
@@ -133,7 +134,9 @@ export default function UIItem({ id }: { id: string }) {
               </div>
             </div>
             {seller && (
-              <Link href={`/seller/${seller.id}`}>View seller profile →</Link>
+              <Link href={`/demo/seller/${seller.id}`}>
+                View seller profile →
+              </Link>
             )}
             <p className={styles.notice}>
               This is a sample listing. Messaging and offers are browser-local

@@ -171,6 +171,11 @@ export default function ListingDetail({ id }: { id: string }) {
                     {item.condition || "Condition not provided"} ·{" "}
                     {item.location || "Pickup area not provided"}
                   </p>
+                  <p>
+                    <Link href={`/seller/${item.seller_id}`}>
+                      View seller profile →
+                    </Link>
+                  </p>
                   {owner && (
                     <>
                       <p className={styles.notice}>
