@@ -21,6 +21,8 @@ const uiRoutes = [
   "/demo/saved",
   "/sell",
   "/messages",
+  "/messages/reports",
+  "/moderation/messages",
   "/demo/messages",
   "/moving",
   "/terms",

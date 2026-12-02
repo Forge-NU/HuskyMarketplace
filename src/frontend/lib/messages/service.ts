@@ -12,6 +12,7 @@ export type Message = {
 export type Thread = {
   id: string;
   listing_id: string | null;
+  moderation_stopped?: boolean;
   buyer_id: string | null;
   seller_id: string | null;
   last_message: Message | null;
@@ -123,13 +124,22 @@ export async function loadInbox(
   const listings = listingIds.length
     ? await client.from("listings").select(SELECT).in("id", listingIds)
     : { data: [], error: null };
-  if (profiles.error || listings.error)
+  const stops = await client
+    .from("message_suspensions")
+    .select("conversation_id")
+    .in(
+      "conversation_id",
+      rows.map((t) => t.id),
+    );
+  if (profiles.error || listings.error || stops.error)
     throw new Error("Conversation details could not load. Please retry.");
   return rows.map((t) => {
     const contactId = t.buyer_id === userId ? t.seller_id : t.buyer_id;
     const profile = profiles.data?.find((p) => p.user_id === contactId);
     return {
       ...t,
+      moderation_stopped:
+        stops.data?.some((s) => s.conversation_id === t.id) ?? false,
       last_message: t.last_message?.id ? t.last_message : null,
       contact:
         profile?.display_name ||
