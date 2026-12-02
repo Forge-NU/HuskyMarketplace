@@ -244,6 +244,7 @@ try {
     .getByRole("button", { name: "Open messages", exact: true })
     .first()
     .click();
+  await expect(helper).toHaveURL(new RegExp("/messages\\?thread="));
   await expect(
     helper.getByRole("link", { name: /Desk carrying/ }),
   ).toBeVisible();
@@ -405,6 +406,41 @@ try {
   await page.locator("article img").evaluateAll(async (images) => {
     await Promise.all(images.map((img) => img.decode().catch(() => {})));
   });
+  const ownerPost = await saveMovingDraft(stranger.client, randomUUID(), {
+    ...EMPTY_MOVING,
+    kind: "offer",
+    title: "Different student " + run,
+    description: "Another local offer.",
+    category: "Carrying & loading",
+    area: "Fenway",
+    rate_type: "free",
+  });
+  const submitted = await changeMovingPost(stranger.client, ownerPost, {
+    moderation_state: "pending",
+  });
+  await reviewMovingPost(moderator.client, submitted, "approved");
+  await page.goto(base + `/moving?owner=${owner.user.id}`);
+  await page.getByLabel("Search moving help").fill(run);
+  await expect(
+    page.getByRole("link", { name: "Carry boxes " + run, exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Different student " + run, exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "My posts", exact: true }),
+  ).toHaveCount(0);
+  passed(
+    "student moving profile uses public profile names and only that students available posts",
+  );
+  await page.goto(base + "/moving");
+  await page.getByLabel("Search moving help").fill(run);
+  await expect(
+    page.getByRole("link", { name: "Carry boxes " + run, exact: true }),
+  ).toBeVisible();
+  await page.getByRole("heading", { level: 1 }).click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator("article img").evaluateAll(async images=>{await Promise.all(images.map(img=>img.decode().catch(()=>{})));});
   const shots = process.env.MOVING_TEST_SCREENSHOT_DIR;
   if (shots) {
     await mkdir(shots, { recursive: true });

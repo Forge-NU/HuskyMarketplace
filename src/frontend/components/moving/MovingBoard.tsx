@@ -17,10 +17,16 @@ import moving from "./Moving.module.css";
 import MovingDetail from "./MovingDetail";
 import styles from "@/components/ui/marketplace/UI.module.css";
 export default function MovingBoard() {
+  const params = useSearchParams();
+  return <MovingContent key={params.get("owner") ?? ""} />;
+}
+function MovingContent() {
   const params = useSearchParams(),
     post = params.get("post"),
     edit = params.get("edit"),
-    kind = params.get("new");
+    kind = params.get("new"),
+    owner = params.get("owner") ?? "";
+  const [ownerName, setOwnerName] = useState("");
   const [rows, setRows] = useState<MovingRow[]>([]),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(true),
@@ -32,6 +38,8 @@ export default function MovingBoard() {
     [category, setCategory] = useState(""),
     [page, setPage] = useState(1),
     [count, setCount] = useState(0);
+  const activeTab =
+    owner && !["offer", "request"].includes(tab) ? "offer" : tab;
   useEffect(() => {
     let active = true;
     createClient()
@@ -49,10 +57,18 @@ export default function MovingBoard() {
     const timer = setTimeout(() => {
       setLoading(true);
       setError("");
-      loadMovingFeed(createClient(), { tab, q: query, area, category, page })
+      loadMovingFeed(createClient(), {
+        tab: activeTab,
+        q: query,
+        area,
+        category,
+        page,
+        owner: owner || undefined,
+      })
         .then((result) => {
           if (active) {
             setRows(result.items);
+            setOwnerName(result.ownerName ?? "");
             setCount(result.count);
           }
         })
@@ -70,11 +86,15 @@ export default function MovingBoard() {
       active = false;
       clearTimeout(timer);
     };
-  }, [tab, query, area, category, page, retry, post, edit, kind]);
-  if (post) return <MovingDetail id={post} />;
+  }, [activeTab, query, area, category, page, retry, post, edit, kind, owner]);
+  if (post) return <MovingDetail key={post} id={post} />;
   if (edit || kind)
     return (
-      <MovingEditor id={edit} kind={kind === "offer" ? "offer" : "request"} />
+      <MovingEditor
+        key={edit ?? kind}
+        id={edit}
+        kind={kind === "offer" ? "offer" : "request"}
+      />
     );
   return (
     <UIShell live>
@@ -84,7 +104,16 @@ export default function MovingBoard() {
         style={{ overflowWrap: "anywhere" }}
       >
         <p className={styles.eyebrow}>Students helping students</p>
-        <h1>Moving help, close to campus.</h1>
+        <h1>
+          {owner && ownerName
+            ? `Moving help from ${ownerName}.`
+            : "Moving help, close to campus."}
+        </h1>
+        {owner && (
+          <p>
+            <Link href="/moving">View all students</Link>
+          </p>
+        )}
         <p>
           Find an extra pair of hands, or offer yours. Agree on the details
           before making a plan.
@@ -115,21 +144,25 @@ export default function MovingBoard() {
             ["mine", "My posts"],
             ["interests", "My interest"],
             ["reports", "My reports"],
-          ].map(([value, label]) => (
-            <button
-              key={value}
-              className={
-                value === tab ? styles.primaryButton : styles.secondaryButton
-              }
-              aria-pressed={value === tab}
-              onClick={() => {
-                setTab(value);
-                setPage(1);
-              }}
-            >
-              {label}
-            </button>
-          ))}
+          ]
+            .filter(([value]) => !owner || ["offer", "request"].includes(value))
+            .map(([value, label]) => (
+              <button
+                key={value}
+                className={
+                  value === activeTab
+                    ? styles.primaryButton
+                    : styles.secondaryButton
+                }
+                aria-pressed={value === activeTab}
+                onClick={() => {
+                  setTab(value);
+                  setPage(1);
+                }}
+              >
+                {label}
+              </button>
+            ))}
         </nav>
         {!["interests", "reports"].includes(tab) && (
           <div className={moving.filters}>

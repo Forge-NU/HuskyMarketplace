@@ -116,7 +116,7 @@ export default function MovingEditor({
       >
         <Link href="/moving">Back to moving help</Link>
         <h1>
-          {kind === "offer"
+          {form.kind === "offer"
             ? "Offer a helping hand."
             : "Find an extra pair of hands."}
         </h1>

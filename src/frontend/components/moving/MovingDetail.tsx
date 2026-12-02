@@ -89,7 +89,7 @@ export default function MovingDetail({ id }: { id: string }) {
     if (!p) return;
     await act(async () => {
       const conversation = await movingConversation(createClient(), p, student);
-      router.push(`/messages?conversation=${conversation}`);
+      router.push(`/messages?thread=${conversation}`);
     }, "");
   }
   return (
@@ -126,7 +126,9 @@ export default function MovingDetail({ id }: { id: string }) {
               {p.kind === "offer" ? "Offering help" : "Help requested"}
             </p>
             <h1>{p.title}</h1>
-            <p>{p.owner_name}</p>
+            <p>
+              <Link href={`/moving?owner=${p.owner_id}`}>{p.owner_name}</Link>
+            </p>
             <p>{p.category}</p>
             <p>{p.area}</p>
             <strong>{movingRate(p)}</strong>

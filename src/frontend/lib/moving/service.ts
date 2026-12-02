@@ -147,14 +147,15 @@ export async function loadMovingFeed(
     items = ((response.data ?? []) as MovingPost[]).map((post) => ({ post }));
     count = response.count;
   }
-  const n = await names(
-    client,
-    items.map((row) => row.post?.owner_id ?? null),
-  );
+  const n = await names(client, [
+    filters.owner ?? null,
+    ...items.map((row) => row.post?.owner_id ?? null),
+  ]);
   if ((await movingAccount(client)) !== uid)
     throw new Error("Your session changed. Reload before viewing moving help.");
   return {
     userId: uid,
+    ownerName: filters.owner ? n.get(filters.owner) : undefined,
     count,
     items: items.map((row) => ({
       ...row,

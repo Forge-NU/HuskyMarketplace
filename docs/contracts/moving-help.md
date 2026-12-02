@@ -1,6 +1,6 @@
 # Moving help
 
-`/moving` reads real student posts. The browser-only example remains at `/demo/moving`. Posts use general campus areas; exact meeting details belong in private Messages.
+`/moving` reads real student posts. The browser-only example remains at `/demo/moving`. Posts use general campus areas; exact meeting details belong in private Messages. A student's name opens their available moving posts at `/moving?owner=<user UUID>`, using public profile names and reviewed posts rather than a profile boolean.
 
 Students save an offer or request as a private draft and submit it for review. A different moderator approves or blocks it. Submitted and approved content is locked; the owner withdraws an open post to a draft before editing and submits it again. Blocked posts cannot be reopened by their owner.
 
