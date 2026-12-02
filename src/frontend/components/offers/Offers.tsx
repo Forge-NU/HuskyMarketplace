@@ -131,7 +131,12 @@ export default function Offers() {
   }
   return (
     <UIShell live>
-      <main className={styles.content} style={{ overflowWrap: "anywhere" }}>
+      <main
+        tabIndex={-1}
+        id="main-content"
+        className={styles.content}
+        style={{ overflowWrap: "anywhere" }}
+      >
         <header className={styles.contentHead}>
           <p className={styles.eyebrow}>BUYING & SELLING</p>
           <h1>Offers.</h1>

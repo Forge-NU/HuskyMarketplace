@@ -89,7 +89,7 @@ function fixture() {
       return Promise.resolve({
         data: state.rows,
         error: state.queryError,
-        count: state.rows.length,
+        count: state.count === undefined ? state.rows.length : state.count,
       }).then(resolve, reject);
     },
   };
@@ -475,6 +475,24 @@ test("free and owner queries retain their constraints; failed pages do not becom
   f.state.queryError = { message: "offline" };
   await assert.rejects(
     loadListingPage(f.client, filters),
+    /Could not load listings/,
+  );
+});
+
+test("a missing result count does not become an empty listing page", async () => {
+  const f = fixture();
+  f.state.count = null;
+  await assert.rejects(
+    loadListingPage(f.client, {
+      q: "",
+      category: "",
+      condition: "",
+      min: "",
+      max: "",
+      free: false,
+      sort: "new",
+      page: 1,
+    }),
     /Could not load listings/,
   );
 });

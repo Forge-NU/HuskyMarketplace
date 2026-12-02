@@ -323,6 +323,33 @@ try {
   passed(
     "seller moving status comes from an available reviewed post and links to that students services",
   );
+  if (process.env.SELLER_TEST_MOVING_ENABLED === "true") {
+    await page
+      .getByRole("link", { name: "View moving help", exact: true })
+      .click();
+    await expect(page).toHaveURL(
+      new RegExp(`/moving\\?owner=${owner.user.id}`),
+    );
+    await expect(
+      page.getByRole("heading", {
+        name: `Moving help from ${publicName}.`,
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", {
+        name: "Local seller moving service",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await page.goto(base + `/seller/${owner.user.id}`);
+    await expect(
+      page.getByRole("heading", { name: `Meet ${publicName}.`, exact: true }),
+    ).toBeVisible();
+    passed(
+      "seller profile opens the real moving page filtered to the correct student",
+    );
+  }
   assert.ifError(
     (
       await owner.client

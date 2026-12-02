@@ -41,7 +41,7 @@ const categories = [
 export default function HomePage() {
   return (
     <UIShell live>
-      <main>
+      <main tabIndex={-1} id="main-content">
         <section className={`${styles.shell} ${styles.hero}`}>
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}>FOR NORTHEASTERN STUDENTS</p>
@@ -121,7 +121,7 @@ export default function HomePage() {
                 simple with a little help from your campus community.
               </p>
               <Link className={styles.secondaryButton} href="/moving">
-                Explore moving help demo
+                Explore moving help
               </Link>
             </div>
             <figure className={styles.movingPhoto}>
@@ -140,9 +140,8 @@ export default function HomePage() {
         </section>
         <section className={`${styles.shell} ${styles.homeNote}`}>
           <p>
-            Fresh finds are live marketplace listings. Messaging, offers, and
-            moving help are demos stored in your browser, not shared with other
-            students.
+            Arrange pickup and agree on details with the other student. Husky
+            does not process payments.
           </p>
         </section>
       </main>

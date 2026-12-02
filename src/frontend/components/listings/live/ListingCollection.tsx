@@ -62,7 +62,7 @@ export default function ListingCollection({ own = false }: { own?: boolean }) {
   }
   return (
     <UIShell live>
-      <main className={styles.content}>
+      <main tabIndex={-1} id="main-content" className={styles.content}>
         <header
           className={`${styles.contentHead} ${own ? "" : searchStyles.heading}`}
         >

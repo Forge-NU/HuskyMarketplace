@@ -240,16 +240,18 @@ try {
     ),
   );
   passed("ordinary students cannot view or resolve the review queue");
+  const firstReport = (await loadReports(buyer.client)).items.find(
+    (r) => r.status === "open",
+  );
   await modPage.goto(base + "/moderation");
+  const firstCard = modPage.locator(`[data-report-id="${firstReport.id}"]`);
   await expect(
-    modPage.getByRole("heading", { name: "Misleading listing", exact: true }),
+    firstCard.getByRole("heading", { name: "Misleading listing", exact: true }),
   ).toBeVisible();
-  await modPage
+  await firstCard
     .getByRole("button", { name: "Dismiss report", exact: true })
     .click();
-  await expect(
-    modPage.getByText("No open reports.", { exact: true }),
-  ).toBeVisible();
+  await expect(firstCard).toHaveCount(0);
   assert.equal(
     (
       await owner.client
@@ -267,16 +269,18 @@ try {
     "Prohibited item",
     "Second local review case",
   );
+  const secondReport = (await loadReports(buyer.client)).items.find(
+    (r) => r.status === "open",
+  );
   await modPage.reload();
-  await modPage
+  const secondCard = modPage.locator(`[data-report-id="${secondReport.id}"]`);
+  await secondCard
     .getByRole("button", { name: "Remove listing", exact: true })
     .click();
-  await modPage
+  await secondCard
     .getByRole("button", { name: "Confirm removal", exact: true })
     .click();
-  await expect(
-    modPage.getByText("No open reports.", { exact: true }),
-  ).toBeVisible();
+  await expect(secondCard).toHaveCount(0);
   assert.equal(
     (
       await owner.client

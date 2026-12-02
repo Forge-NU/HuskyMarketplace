@@ -272,7 +272,7 @@ export default function ListingEditor({ editId }: { editId?: string }) {
   }
   return (
     <UIShell live>
-      <main className={styles.content}>
+      <main tabIndex={-1} id="main-content" className={styles.content}>
         <header className={styles.contentHead}>
           <p className={styles.eyebrow}>SELL ON CAMPUS</p>
           <h1>

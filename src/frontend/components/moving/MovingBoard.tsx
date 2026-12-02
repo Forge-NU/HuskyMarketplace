@@ -99,6 +99,7 @@ function MovingContent() {
   return (
     <UIShell live>
       <main
+        tabIndex={-1}
         id="main-content"
         className={styles.content}
         style={{ overflowWrap: "anywhere" }}
