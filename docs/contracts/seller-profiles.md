@@ -1,0 +1,7 @@
+# Seller profiles
+
+`/seller/<user UUID>` reads only username, display name, bio and general campus area from `profiles`. Avatars use the existing verified-student Storage policy. Email, school year, campus metadata and student-verification records are not queried or shown. A public seller page does not claim current enrollment or independent identity verification.
+
+Available listings are filtered by seller ID, approved status and availability, including when the seller views their own profile. Drafts, pending and blocked listings stay out of this page. Results paginate in groups of 24. Account settings and live item details link to the real seller page. Numeric sample sellers redirect to `/demo/seller`.
+
+Public profile columns and avatar reads use the existing profile migration and verified-device policies. Available moving-help status is derived from approved, open offer posts in #64, rather than the old profile boolean. Its link opens only that student's available services. Ship the moving status with #64's reviewed schema and route; this PR adds no further migration. A failed status request stays visible as an error with retry. `seller.e2e.mjs` checks two local accounts, avatar access, private-field exclusion, a private draft, links, failures/retry, moving status, maximum-length names/bios, mobile layout and accessibility. It accepts local URLs only. Use the same local environment variables as `saved.e2e.mjs`, with the `SELLER_TEST_` prefix.

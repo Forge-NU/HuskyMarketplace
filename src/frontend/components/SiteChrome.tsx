@@ -43,7 +43,8 @@ export default function SiteChrome({
     uiRoutes.includes(pathname) ||
     pathname.startsWith("/item/") ||
     pathname.startsWith("/demo/item/") ||
-    pathname.startsWith("/seller/")
+    pathname.startsWith("/seller/") ||
+    pathname.startsWith("/demo/seller/")
   )
     return <>{children}</>;
   return (
