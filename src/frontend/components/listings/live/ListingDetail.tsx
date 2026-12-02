@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import UIShell from "@/components/ui/marketplace/UIShell";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -9,6 +10,7 @@ import {
   loadListing,
   signedPhotos,
   deleteListing,
+  withdrawListing,
 } from "@/lib/listings/service";
 import {
   isApproved,
@@ -20,6 +22,7 @@ import styles from "@/components/ui/marketplace/UI.module.css";
 import { useSaved } from "./useSaved";
 import SaveButton, { SavedError } from "./SaveButton";
 export default function ListingDetail({ id }: { id: string }) {
+  const router = useRouter();
   const [item, setItem] = useState<Listing | null>(null),
     [images, setImages] = useState<string[]>([]),
     [owner, setOwner] = useState(false),
@@ -188,6 +191,35 @@ export default function ListingDetail({ id }: { id: string }) {
                           >
                             Edit draft / submit
                           </Link>
+                        )}
+                        {isApproved(item) && (
+                          <button
+                            className={styles.secondaryButton}
+                            disabled={busy}
+                            onClick={async () => {
+                              if (
+                                lock.current ||
+                                !window.confirm(
+                                  "Take this listing out of Browse to edit its details or photos? It will need review again.",
+                                )
+                              )
+                                return;
+                              lock.current = true;
+                              setBusy(true);
+                              setError("");
+                              try {
+                                await withdrawListing(createClient(), id);
+                                router.push(`/sell?edit=${id}`);
+                              } catch (e) {
+                                setError(message(e));
+                              } finally {
+                                lock.current = false;
+                                setBusy(false);
+                              }
+                            }}
+                          >
+                            Withdraw to edit
+                          </button>
                         )}
                         <Link href="/my-listings">My listings</Link>
                         {item.status !== "blocked" && (
