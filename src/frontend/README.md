@@ -68,4 +68,4 @@ python3 scripts/test-moving-race.py
 node scripts/test-marketplace.mjs /tmp/husky-local-status.json
 ```
 
-The status file includes disposable local keys; keep it outside the repository and do not upload it. The runner accepts local HTTP origins only, starts its own production build on port 3037 and stops that app when finished. Set `HUSKY_TEST_DB_CONTAINER` if your local project has a different database-container name; set `DOCKER_CONTEXT` only when using a separate local Docker runtime. Database fixture setup is restricted to a `supabase_db_` container.
+The status file includes disposable local keys; keep it outside the repository and do not upload it. The runner accepts local HTTP origins only, requires an unused app port, starts its own production build on port 3037 and stops that app when finished. Set `HUSKY_TEST_DB_CONTAINER` if your local project has a different database-container name; set `DOCKER_CONTEXT` only when using a separate local Docker runtime. Database fixture setup is restricted to a `supabase_db_` container.

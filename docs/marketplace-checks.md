@@ -11,7 +11,7 @@ Checked locally on December 1, 2026 with the messaging, offers, moving help, sel
 
 ## Results
 
-- 154 unit tests.
+- 155 unit tests.
 - 18 pgTAP files, 381 assertions against disposable local Supabase rebuilt from the checked-in migrations.
 - 196 local walkthrough checks: profiles 8, auth 40, Saved 20, listings 19, photo editing 8, seller profiles 9, listing reports 9, messages 18, offers 11, moving help 10, message review 5, navigation/accessibility 29 and search 10.
 - A deterministic two-session concurrency check rejects choosing a helper who withdrew while selection waited for the post lock.
@@ -34,3 +34,5 @@ The Marketplace checks workflow runs on pull requests, pushes to main and manual
 Full frontend lint passes without warnings. The older demo-card subscription now uses React’s external-store hook; its fonts, colors and save behavior are preserved. Current Figma screens and review-only feature screens are documented in the frontend QA handoff.
 
 CI also exposed an assignment race: an INSERT waiting for the post lock could use its earlier RLS snapshot after a helper withdrew. The follow-up trigger rechecks the post and interest after taking the lock. A local two-session test reproduces that ordering and verifies no assignment remains. The new migration is review-only and has not been applied to shared Supabase.
+
+The walkthrough runner also refuses an occupied app port before building, so it cannot silently run against an existing local app.

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, mkdirSync, createWriteStream } from "node:fs";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { createServer } from "node:net";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -76,6 +77,23 @@ async function command(args) {
   const [code] = await once(child, "exit");
   assert.equal(code, 0, `${args.join(" ")} failed`);
 }
+// Do not mistake an already-running app for the test server.
+const portCheck = createServer();
+await new Promise((resolve, reject) => {
+  portCheck.once("error", (cause) =>
+    reject(
+      new Error("Use an unused local app port for the walkthroughs", { cause }),
+    ),
+  );
+  portCheck.listen(
+    Number(new URL(base).port || 80),
+    new URL(base).hostname,
+    resolve,
+  );
+});
+await new Promise((resolve, reject) =>
+  portCheck.close((error) => (error ? reject(error) : resolve())),
+);
 await command(["npm", "run", "build"]);
 const log = createWriteStream(resolve(output, "server.log"));
 const server = spawn(
