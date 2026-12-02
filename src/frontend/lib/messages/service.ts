@@ -15,6 +15,7 @@ export type Thread = {
   moving_post_id?: string | null;
   can_message?: boolean;
   moving?: { id: string; title: string; description: string } | null;
+  moderation_stopped?: boolean;
   buyer_id: string | null;
   seller_id: string | null;
   last_message: Message | null;
@@ -137,7 +138,14 @@ export async function loadInbox(
         .select("id,title,description")
         .in("id", movingIds)
     : { data: [], error: null };
-  if (profiles.error || listings.error || moving.error)
+  const stops = await client
+    .from("message_suspensions")
+    .select("conversation_id")
+    .in(
+      "conversation_id",
+      rows.map((t) => t.id),
+    );
+  if (profiles.error || listings.error || moving.error || stops.error)
     throw new Error("Conversation details could not load. Please retry.");
   return rows.map((t) => {
     const contactId = t.buyer_id === userId ? t.seller_id : t.buyer_id;
@@ -145,6 +153,8 @@ export async function loadInbox(
     return {
       ...t,
       moving: moving.data?.find((p) => p.id === t.moving_post_id) ?? null,
+      moderation_stopped:
+        stops.data?.some((s) => s.conversation_id === t.id) ?? false,
       last_message: t.last_message?.id ? t.last_message : null,
       contact:
         profile?.display_name ||

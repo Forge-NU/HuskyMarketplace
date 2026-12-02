@@ -294,6 +294,7 @@ export default function Messenger() {
       .includes(query.toLowerCase()),
   );
   const canSend =
+    !current?.moderation_stopped &&
     (current?.can_message ??
       (!!listing && listing.status === "approved" && listing.is_available)) &&
     current?.buyer_id &&
@@ -347,11 +348,12 @@ export default function Messenger() {
   }
   return (
     <UIShell live>
-      <main className={styles.content}>
+      <main id="main-content" className={styles.content}>
         <header className={styles.contentHead}>
           <p className={styles.eyebrow}>CAMPUS CONVERSATIONS</p>
           <h1>Messages.</h1>
           <p>Keep pickup plans in one place.</p>
+          <Link href="/messages/reports">Your message reports</Link>
         </header>
         {error && (
           <p className={styles.notice} role="alert">
@@ -555,12 +557,17 @@ export default function Messenger() {
                         onChange={(e) => setReason(e.target.value)}
                       />
                       <button
+                        className={styles.primaryButton}
                         disabled={actionBusy || !reason.trim()}
                         type="submit"
                       >
                         Save report
                       </button>
-                      <button type="button" onClick={() => setReportId("")}>
+                      <button
+                        className={styles.secondaryButton}
+                        type="button"
+                        onClick={() => setReportId("")}
+                      >
                         Cancel
                       </button>
                     </form>
@@ -571,6 +578,12 @@ export default function Messenger() {
                       <button onClick={() => setRetry((n) => n + 1)}>
                         Retry messages
                       </button>
+                    </p>
+                  )}
+                  {current.moderation_stopped && (
+                    <p role="status" className={styles.notice}>
+                      New messages were stopped by moderation. Your conversation
+                      history is still here.
                     </p>
                   )}
                   {!canSend && (
