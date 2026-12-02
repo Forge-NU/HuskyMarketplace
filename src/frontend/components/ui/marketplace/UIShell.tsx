@@ -68,7 +68,10 @@ export default function UIShell({
     { href: "/", text: "Home" },
     { href: "/browse", text: "Shop" },
     { href: "/sell", text: "Sell" },
-    { href: "/moving", text: "Moving help" },
+    {
+      href: pathname.startsWith("/demo/") ? "/demo/moving" : "/moving",
+      text: "Moving help",
+    },
   ];
   return (
     <div className={styles.page}>

@@ -289,14 +289,13 @@ export default function Messenger() {
     }
   }
   const filtered = threads.filter((t) =>
-    `${t.contact} ${t.listing?.title ?? ""}`
+    `${t.contact} ${t.listing?.title ?? t.moving?.title ?? ""}`
       .toLowerCase()
       .includes(query.toLowerCase()),
   );
   const canSend =
-    !!listing &&
-    listing.status === "approved" &&
-    listing.is_available &&
+    (current?.can_message ??
+      (!!listing && listing.status === "approved" && listing.is_available)) &&
     current?.buyer_id &&
     current.seller_id &&
     !current.buyer_blocked &&
@@ -404,7 +403,11 @@ export default function Messenger() {
                         <span className={styles.unreadBadge}>Unread</span>
                       )}
                     </strong>
-                    <span>{t.listing?.title ?? "Listing unavailable"}</span>
+                    <span>
+                      {t.listing?.title ??
+                        t.moving?.title ??
+                        "Post unavailable"}
+                    </span>
                     <span>
                       {t.last_message?.content ?? "Start a conversation"}
                     </span>
@@ -461,6 +464,17 @@ export default function Messenger() {
                           <p>{listing.description}</p>
                         </div>
                         <span className={styles.listingChip}>View item</span>
+                      </Link>
+                    ) : current.moving ? (
+                      <Link
+                        className={styles.conversationListing}
+                        href={`/moving?post=${current.moving.id}`}
+                      >
+                        <div>
+                          <strong>{current.moving.title}</strong>
+                          <p>{current.moving.description}</p>
+                        </div>
+                        <span>View moving post</span>
                       </Link>
                     ) : (
                       <p className={styles.hint}>
