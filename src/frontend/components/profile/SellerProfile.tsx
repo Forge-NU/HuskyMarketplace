@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import UIShell from "@/components/ui/marketplace/UIShell";
+import MoverStatus from "./MoverStatus";
 import ProfileAvatar from "@/components/ui/marketplace/ProfileAvatar";
 import ListingCards from "@/components/listings/live/ListingCards";
 import { createClient } from "@/lib/supabase/client";
@@ -76,7 +77,11 @@ export default function SellerProfile({ id }: { id: string }) {
   const name = seller?.display_name || seller?.username || "Campus seller";
   return (
     <UIShell live>
-      <main className={styles.content}>
+      <main
+        id="main-content"
+        className={styles.content}
+        style={{ overflowWrap: "anywhere" }}
+      >
         <Link href="/browse">Browse listings →</Link>
         {loading ? (
           <p role="status">Loading seller profile…</p>
@@ -84,7 +89,9 @@ export default function SellerProfile({ id }: { id: string }) {
           <div className={styles.notice} role="alert">
             <h1>Profile unavailable.</h1>
             <p>{error}</p>
-            <button onClick={reload}>Retry profile</button>
+            <button className={styles.secondaryButton} onClick={reload}>
+              Retry profile
+            </button>
           </div>
         ) : !seller ? (
           <h1>Seller not found.</h1>
@@ -112,9 +119,12 @@ export default function SellerProfile({ id }: { id: string }) {
             {photoError && (
               <p className={styles.notice} role="status">
                 Profile photo unavailable.{" "}
-                <button onClick={reload}>Retry photo</button>
+                <button className={styles.secondaryButton} onClick={reload}>
+                  Retry photo
+                </button>
               </p>
             )}
+            <MoverStatus key={id} id={id} />
             {seller.bio && (
               <section className={styles.panel} style={{ marginTop: 22 }}>
                 <h2>About {name.split(" ")[0]}</h2>
@@ -141,10 +151,20 @@ export default function SellerProfile({ id }: { id: string }) {
               )}
               <nav aria-label="Seller listing pages" className={styles.tabs}>
                 {page > 1 && (
-                  <button onClick={() => changePage(page - 1)}>Previous</button>
+                  <button
+                    className={styles.secondaryButton}
+                    onClick={() => changePage(page - 1)}
+                  >
+                    Previous
+                  </button>
                 )}
                 {count > page * SELLER_PAGE_SIZE && (
-                  <button onClick={() => changePage(page + 1)}>Next</button>
+                  <button
+                    className={styles.secondaryButton}
+                    onClick={() => changePage(page + 1)}
+                  >
+                    Next
+                  </button>
                 )}
               </nav>
             </section>

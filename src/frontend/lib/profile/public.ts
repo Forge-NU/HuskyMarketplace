@@ -45,3 +45,18 @@ export async function loadSellerListings(
     throw new Error("This seller's listings could not load. Please retry.");
   return { items: (data ?? []) as unknown as Listing[], count };
 }
+
+export async function loadMoverStatus(client: SupabaseClient, id: string) {
+  if (!UUID.test(id)) throw new Error("This student is unavailable.");
+  const { data, error } = await client
+    .from("moving_posts")
+    .select("id")
+    .eq("owner_id", id)
+    .eq("kind", "offer")
+    .eq("moderation_state", "approved")
+    .eq("job_state", "open")
+    .limit(1);
+  if (error || !data)
+    throw new Error("Moving help status could not load. Please retry.");
+  return data.length > 0;
+}

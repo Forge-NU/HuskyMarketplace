@@ -5,6 +5,8 @@ import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { loadSeller, loadSellerListings } from "../lib/profile/public.ts";
 import { saveProfilePhoto } from "../lib/profile/photo.ts";
 
@@ -173,8 +175,8 @@ async function listing(number, submit = true) {
   return id;
 }
 try {
-  const first = await listing(1),
-    draft = await listing(2, false);
+  const first = await listing(1);
+  await listing(2, false);
   const publicName = `Campus Seller ${run}`;
   assert.ifError(
     (
@@ -288,6 +290,96 @@ try {
     ),
     true,
   );
+  const movingId = randomUUID();
+  assert.match(owner.user.id, /^[0-9a-f-]{36}$/);
+  execFileSync(
+    "docker",
+    [
+      "--context",
+      "colima-husky-tests",
+      "exec",
+      "-i",
+      "supabase_db_husky-login-final",
+      "psql",
+      "-X",
+      "-U",
+      "postgres",
+      "-d",
+      "postgres",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-c",
+      `BEGIN; SELECT set_config('request.jwt.claims','{"sub":"${owner.user.id}"}',true); INSERT INTO public.moving_posts(id,owner_id,kind,title,description,category,area,rate,rate_type,moderation_state) VALUES('${movingId}','${owner.user.id}','offer','Local seller moving service','Local synthetic service fixture','Carrying & loading','Fenway',18,'hour','approved'); COMMIT;`,
+    ],
+    { stdio: "pipe" },
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Offering moving help", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "View moving help", exact: true }),
+  ).toHaveAttribute("href", `/moving?owner=${owner.user.id}`);
+  passed(
+    "seller moving status comes from an available reviewed post and links to that students services",
+  );
+  assert.ifError(
+    (
+      await owner.client
+        .from("profiles")
+        .update({ display_name: "N".repeat(60), bio: "B".repeat(200) })
+        .eq("user_id", owner.user.id)
+    ).error,
+  );
+  await mobile.reload();
+  await expect(
+    mobile.getByRole("heading", {
+      name: `Meet ${"N".repeat(60)}.`,
+      exact: true,
+    }),
+  ).toBeVisible();
+  assert.ok(
+    await mobile.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  const require = createRequire(import.meta.url);
+  await mobile.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+  assert.deepEqual(
+    (
+      await mobile.evaluate(
+        async () =>
+          (
+            await window.axe.run(document.querySelector("main"), {
+              runOnly: {
+                type: "tag",
+                values: ["wcag2a", "wcag2aa", "wcag21aa"],
+              },
+            })
+          ).violations,
+      )
+    ).map((v) => v.id),
+    [],
+  );
+  passed(
+    "maximum-length public names and bios wrap on mobile and profile controls pass accessibility checks",
+  );
+  assert.ifError(
+    (
+      await owner.client
+        .from("profiles")
+        .update({ display_name: publicName, bio: "Books and dorm finds." })
+        .eq("user_id", owner.user.id)
+    ).error,
+  );
+  await mobile.reload();
+  await expect(
+    mobile.getByRole("heading", { name: `Meet ${publicName}.`, exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: `Meet ${publicName}.`, exact: true }),
+  ).toBeVisible();
   const dir = process.env.SELLER_TEST_SCREENSHOT_DIR;
   if (dir) {
     await mkdir(dir, { recursive: true });

@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadSeller, loadSellerListings } from "../lib/profile/public.ts";
+import {
+  loadSeller,
+  loadSellerListings,
+  loadMoverStatus,
+} from "../lib/profile/public.ts";
 const id = "aaaaaaaa-1111-4111-8111-111111111111";
 test("invalid seller IDs return missing without querying", async () =>
   assert.equal(await loadSeller({}, "1"), null));
@@ -41,4 +45,55 @@ test("profile failures do not become missing profiles", async () => {
     }),
   };
   await assert.rejects(loadSeller(client, id), /could not load/);
+});
+
+test("moving status is derived from an approved open offer, not a profile flag", async () => {
+  const filters = [];
+  const query = {
+    select(v) {
+      assert.equal(v, "id");
+      return this;
+    },
+    eq(k, v) {
+      filters.push([k, v]);
+      return this;
+    },
+    limit: async () => ({ data: [{ id }], error: null }),
+  };
+  assert.equal(
+    await loadMoverStatus(
+      {
+        from: (name) => {
+          assert.equal(name, "moving_posts");
+          return query;
+        },
+      },
+      id,
+    ),
+    true,
+  );
+  assert.deepEqual(filters, [
+    ["owner_id", id],
+    ["kind", "offer"],
+    ["moderation_state", "approved"],
+    ["job_state", "open"],
+  ]);
+});
+test("moving status failures remain errors instead of claiming no services", async () => {
+  const query = {
+    select() {
+      return this;
+    },
+    eq() {
+      return this;
+    },
+    limit: async () => ({ data: null, error: { message: "failed" } }),
+  };
+  await assert.rejects(
+    loadMoverStatus({ from: () => query }, id),
+    /could not load/,
+  );
+});
+test("moving status rejects malformed student IDs", async () => {
+  await assert.rejects(loadMoverStatus({}, "1"));
 });
