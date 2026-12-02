@@ -1,0 +1,13 @@
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.filters label {
+  min-width: 0;
+}
+@media (max-width: 48rem) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
