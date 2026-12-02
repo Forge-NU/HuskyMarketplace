@@ -6,7 +6,9 @@ The listing RPCs and photo-storage policies merged in #40. The frontend uses `li
 
 The lifecycle is draft → photos → pending → approved or blocked. The existing backend temporarily auto-approves submissions for the demo; full moderation remains #10. The frontend only submits drafts and cannot approve them. RLS and the RPCs enforce ownership, visibility and verified-device access.
 
-Only private drafts can be edited or receive additional photos. Submitted photos cannot be overwritten or deleted. Blocked listings cannot be edited or deleted. Removing or replacing already attached draft photos needs a backend operation and is not offered by the editor.
+Only private drafts can be edited or receive photo changes. The proposed photo-edit migration lets owners withdraw available approved listings to a private draft before editing; resubmission follows the existing moderation flow. Pending, approved, blocked and sold photos remain locked. Blocked and sold listings cannot be reopened.
+
+The editor removes files through the Storage API before removing their draft photo rows. If the second step fails, removal can be retried safely. Missing files prevent submission. New photos use vacant sort slots, so deleting an earlier photo does not cause a collision. File/metadata changes lock the parent listing to serialize with submission. Deleted listings are followed by owner-only orphan-file cleanup through the Storage API; a failed cleanup can be retried from the same listing page. The added policies and trigger functions require review; they have only run in disposable local Supabase.
 
 Saving keeps the draft ID in the Sell URL, so refresh reopens it. Upload and attachment retries reuse the same object paths. Browse shows approved, available listings and keeps failed requests separate from empty results and demo routes.
 
@@ -19,3 +21,5 @@ After `npm ci`, run `npx playwright install chromium` once. From `src/frontend`,
 The walkthrough creates two synthetic students and tests saving, compression, refresh, editing, submission, Browse/details, ownership and deletion. Upload/submission response loss and a deletion failure are injected; the underlying writes use real local Supabase. The blocked-state UI uses a response fixture; its database permissions are checked separately by pgTAP. Set `LISTING_TEST_SCREENSHOT_DIR` to save full-page screenshots. Local accounts and storage objects remain in the disposable database; the test attempts to delete its listing on exit.
 
 The deployed two-account write pass remains open in #21. Do not use production credentials or accounts for this local walkthrough.
+
+Photo removal/replacement has a separate local walkthrough: `node --experimental-strip-types tests/photos.e2e.mjs`, with `PHOTOS_TEST_URL`, `PHOTOS_TEST_SUPABASE_URL`, `PHOTOS_TEST_MAIL_URL` and `PHOTOS_TEST_ANON_KEY` set to disposable local services.
