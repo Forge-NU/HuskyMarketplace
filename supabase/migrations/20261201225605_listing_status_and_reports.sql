@@ -81,7 +81,6 @@ BEGIN
     IF NOT FOUND THEN RETURN false; END IF;
   END IF;
   UPDATE public.reports SET status=CASE WHEN p_action='remove' THEN 'actioned' ELSE 'dismissed' END,updated_at=now() WHERE id=p_id;
-  INSERT INTO public.listing_report_decisions(report_id,moderator_id,action) VALUES(p_id,auth.uid(),p_action);
   RETURN true;
 END;
 $$;
@@ -91,14 +90,39 @@ GRANT EXECUTE ON FUNCTION public.resolve_listing_report(uuid,text) TO authentica
 
 GRANT UPDATE (status, updated_at) ON public.reports TO authenticated;
 CREATE POLICY "Moderators resolve open reports" ON public.reports FOR UPDATE TO authenticated
-USING ((SELECT public.is_moderator()) AND status='open')
-WITH CHECK ((SELECT public.is_moderator()) AND (status='dismissed' OR (status='actioned' AND EXISTS (SELECT 1 FROM public.listings l WHERE l.id=listing_id AND l.status='blocked'))));
+USING ((SELECT public.is_moderator()) AND status='open' AND reporter_id IS DISTINCT FROM (SELECT auth.uid())
+  AND NOT EXISTS(SELECT 1 FROM public.listings l WHERE l.id=listing_id AND l.seller_id=(SELECT auth.uid())))
+WITH CHECK ((SELECT public.is_moderator()) AND reporter_id IS DISTINCT FROM (SELECT auth.uid())
+  AND NOT EXISTS(SELECT 1 FROM public.listings l WHERE l.id=listing_id AND l.seller_id=(SELECT auth.uid())) AND (status='dismissed' OR (status='actioned' AND EXISTS (SELECT 1 FROM public.listings l WHERE l.id=listing_id AND l.status='blocked'))));
+CREATE TABLE public.reported_listings(
+ listing_id uuid PRIMARY KEY REFERENCES public.listings(id) ON DELETE CASCADE,
+ first_reporter uuid DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE SET NULL,
+ first_reported_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.reported_listings ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.reported_listings FROM PUBLIC,anon,authenticated;
+GRANT SELECT ON public.reported_listings TO authenticated;
+GRANT INSERT(listing_id) ON public.reported_listings TO authenticated;
+CREATE POLICY "Moderators see reported listing references" ON public.reported_listings FOR SELECT TO authenticated USING((SELECT public.is_moderator()) OR first_reporter=(SELECT auth.uid()));
+CREATE POLICY "Reporters record a real reported listing" ON public.reported_listings FOR INSERT TO authenticated
+WITH CHECK(first_reporter=(SELECT auth.uid()) AND EXISTS(SELECT 1 FROM public.reports r WHERE r.listing_id=reported_listings.listing_id AND r.reporter_id=(SELECT auth.uid()) AND r.status='open'));
+CREATE POLICY verified_device_required ON public.reported_listings AS RESTRICTIVE FOR ALL TO authenticated
+USING((SELECT private.device_access_allowed())) WITH CHECK((SELECT private.device_access_allowed()));
+INSERT INTO public.reported_listings(listing_id) SELECT DISTINCT listing_id FROM public.reports WHERE listing_id IS NOT NULL;
+CREATE FUNCTION private.record_reported_listing() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+BEGIN
+ IF NEW.listing_id IS NOT NULL THEN INSERT INTO public.reported_listings(listing_id) VALUES(NEW.listing_id) ON CONFLICT(listing_id) DO NOTHING;END IF;
+ RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION private.record_reported_listing() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER record_reported_listing AFTER INSERT ON public.reports FOR EACH ROW EXECUTE FUNCTION private.record_reported_listing();
+
 CREATE POLICY "Moderators inspect reported listings" ON public.listings FOR SELECT TO authenticated
-USING ((SELECT public.is_moderator()));
+USING ((SELECT public.is_moderator()) AND EXISTS(SELECT 1 FROM public.reported_listings r WHERE r.listing_id=listings.id));
 CREATE POLICY "Moderators remove reported listings" ON public.listings FOR UPDATE TO authenticated
-USING ((SELECT public.is_moderator()) AND status IN ('approved','pending','sold')
+USING ((SELECT public.is_moderator()) AND seller_id<>(SELECT auth.uid()) AND status IN ('approved','pending','sold')
   AND EXISTS (SELECT 1 FROM public.reports r WHERE r.listing_id=listings.id AND r.status='open'))
-WITH CHECK ((SELECT public.is_moderator()) AND status='blocked' AND is_available=false);
+WITH CHECK ((SELECT public.is_moderator()) AND seller_id<>(SELECT auth.uid()) AND status='blocked' AND is_available=false);
 GRANT INSERT (report_id, moderator_id, action) ON public.listing_report_decisions TO authenticated;
 CREATE POLICY "Moderators record their report decisions" ON public.listing_report_decisions FOR INSERT TO authenticated
 WITH CHECK ((SELECT public.is_moderator()) AND moderator_id=(SELECT auth.uid())
@@ -112,3 +136,13 @@ BEGIN NEW.updated_at := clock_timestamp(); RETURN NEW; END;
 $$;
 REVOKE ALL ON FUNCTION private.record_report_time() FROM PUBLIC,anon,authenticated;
 CREATE TRIGGER record_report_time BEFORE UPDATE ON public.reports FOR EACH ROW EXECUTE FUNCTION private.record_report_time();
+
+CREATE FUNCTION private.record_listing_report_decision() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+BEGIN
+ INSERT INTO public.listing_report_decisions(report_id,moderator_id,action)
+ VALUES(NEW.id,auth.uid(),CASE WHEN NEW.status='actioned' THEN 'remove' ELSE 'dismiss' END);
+ RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION private.record_listing_report_decision() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER record_listing_report_decision AFTER UPDATE OF status ON public.reports FOR EACH ROW
+WHEN(OLD.status='open' AND NEW.status IN('dismissed','actioned')) EXECUTE FUNCTION private.record_listing_report_decision();

@@ -5,8 +5,8 @@ import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { createRequire } from "node:module";
 import {
-  markSold,
   reportListing,
   loadReports,
   resolveReport,
@@ -356,6 +356,37 @@ try {
     });
   }
   passed("report history persists on mobile without horizontal overflow");
+  await reportListing(buyer.client, second, "Other", "x".repeat(1000));
+  await mobile.reload();
+  await expect(
+    mobile.getByRole("heading", { name: "Other", exact: true }),
+  ).toBeVisible();
+  assert.ok(
+    await mobile.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  const require = createRequire(import.meta.url);
+  await mobile.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+  assert.deepEqual(
+    (
+      await mobile.evaluate(
+        async () =>
+          (
+            await window.axe.run(document.querySelector("main"), {
+              runOnly: {
+                type: "tag",
+                values: ["wcag2a", "wcag2aa", "wcag21aa"],
+              },
+            })
+          ).violations,
+      )
+    ).map((v) => v.id),
+    [],
+  );
+  passed(
+    "maximum-length report details wrap and report controls pass mobile accessibility checks",
+  );
 } finally {
   for (const c of contexts) await c.close();
   await browser.close();

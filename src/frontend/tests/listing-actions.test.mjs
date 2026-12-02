@@ -38,3 +38,29 @@ test("ordinary accounts cannot request the moderator queue", async () => {
     /Moderator access required/,
   );
 });
+
+test("a session change prevents returning a report page", async () => {
+  let calls = 0;
+  const query = {
+    select() {
+      return this;
+    },
+    eq() {
+      return this;
+    },
+    order() {
+      return this;
+    },
+    range: async () => ({ data: [], count: 0, error: null }),
+  };
+  const client = {
+    auth: {
+      getUser: async () => ({
+        data: { user: { id: ++calls === 1 ? "first" : "second" } },
+        error: null,
+      }),
+    },
+    from: () => query,
+  };
+  await assert.rejects(loadReports(client), /session changed/);
+});

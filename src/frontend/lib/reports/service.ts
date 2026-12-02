@@ -49,15 +49,13 @@ export async function reportListing(
   )
     throw new Error("Choose a reason and keep details under 1,000 characters.");
   const uid = await account(client);
-  const { error } = await client
-    .from("reports")
-    .insert({
-      id: crypto.randomUUID(),
-      listing_id: id,
-      reporter_id: uid,
-      reason,
-      description: description.trim() || null,
-    });
+  const { error } = await client.from("reports").insert({
+    id: crypto.randomUUID(),
+    listing_id: id,
+    reporter_id: uid,
+    reason,
+    description: description.trim() || null,
+  });
   if (error?.code === "23505") return;
   if (error?.code === "P0001")
     throw new Error("Please wait a few minutes before sending more reports.");
@@ -89,13 +87,17 @@ export async function loadReports(
     .select("id,listing_id,reason,description,status,created_at", {
       count: "exact",
     });
-  query = moderator ? query.eq("status", "open") : query.eq("reporter_id", uid);
+  query = moderator
+    ? query.eq("status", "open").neq("reporter_id", uid)
+    : query.eq("reporter_id", uid);
   const { data, error, count } = await query
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .range((page - 1) * 25, page * 25 - 1);
   if (error || count === null)
     throw new Error("Reports could not load. Please retry.");
+  if ((await account(client)) !== uid)
+    throw new Error("Your session changed. Reload before viewing reports.");
   return { items: (data ?? []) as Report[], count };
 }
 export async function resolveReport(
@@ -110,6 +112,6 @@ export async function resolveReport(
   });
   if (error || data !== true)
     throw new Error(
-      "The report could not be resolved or was already changed. Refresh and try again.",
+      "The report changed or another moderator must review it. Refresh before trying again.",
     );
 }

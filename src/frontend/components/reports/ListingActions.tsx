@@ -78,10 +78,16 @@ export default function ListingActions({
             Mark this item sold after your handoff? It will leave Browse and
             your available listings.
           </p>
-          <button type="button" disabled={busy} onClick={sold}>
+          <button
+            className={styles.primaryButton}
+            type="button"
+            disabled={busy}
+            onClick={sold}
+          >
             {busy ? "Saving…" : "Yes, mark sold"}
           </button>
           <button
+            className={styles.secondaryButton}
             type="button"
             disabled={busy}
             onClick={() => setConfirm(false)}
@@ -128,7 +134,7 @@ export default function ListingActions({
           </div>
           <p className={styles.hint}>
             Avoid including passwords, codes or exact home addresses. Your
-            report is shared with moderators, not the seller.
+            report is visible only to you and moderators.
           </p>
           <button
             className={styles.primaryButton}

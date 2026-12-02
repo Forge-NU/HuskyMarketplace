@@ -31,7 +31,11 @@ export default function Reports({
         }
       })
       .catch((e) => {
-        if (active) setError(message(e));
+        if (active) {
+          setRows([]);
+          setCount(0);
+          setError(message(e));
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -58,7 +62,11 @@ export default function Reports({
   }
   return (
     <UIShell live>
-      <main className={styles.content}>
+      <main
+        id="main-content"
+        className={styles.content}
+        style={{ overflowWrap: "anywhere" }}
+      >
         <header className={styles.contentHead}>
           <p className={styles.eyebrow}>
             {moderator ? "MODERATION" : "YOUR ACCOUNT"}
@@ -67,7 +75,7 @@ export default function Reports({
           <p>
             {moderator
               ? "Review the listing and report before deciding. Removal blocks the listing; dismissal leaves it unchanged."
-              : "Track reports you have submitted. The seller cannot see your report."}
+              : "Track reports you have submitted. Only you and moderators can see them."}
           </p>
         </header>
         {error && (
@@ -102,24 +110,35 @@ export default function Reports({
               {moderator && (
                 <div className={styles.formActions}>
                   <button
+                    className={styles.secondaryButton}
                     disabled={!!busy}
                     onClick={() => void resolve(r.id, "dismiss")}
                   >
                     Dismiss report
                   </button>
-                  <button disabled={!!busy} onClick={() => setConfirm(r.id)}>
+                  <button
+                    className={styles.secondaryButton}
+                    disabled={!!busy}
+                    onClick={() => setConfirm(r.id)}
+                  >
                     Remove listing
                   </button>
                   {confirm === r.id && (
                     <div role="alert">
                       <p>Block this listing? It will be removed from Browse.</p>
                       <button
+                        className={styles.secondaryButton}
                         disabled={!!busy}
                         onClick={() => void resolve(r.id, "remove")}
                       >
                         {busy === r.id ? "Removing…" : "Confirm removal"}
                       </button>
-                      <button onClick={() => setConfirm("")}>Cancel</button>
+                      <button
+                        className={styles.secondaryButton}
+                        onClick={() => setConfirm("")}
+                      >
+                        Cancel
+                      </button>
                     </div>
                   )}
                 </div>
@@ -130,6 +149,7 @@ export default function Reports({
         <nav className={styles.tabs} aria-label="Report pages">
           {page > 1 && (
             <button
+              className={styles.secondaryButton}
               onClick={() => {
                 setLoading(true);
                 setPage((n) => n - 1);
@@ -140,6 +160,7 @@ export default function Reports({
           )}
           {count > page * 25 && (
             <button
+              className={styles.secondaryButton}
               onClick={() => {
                 setLoading(true);
                 setPage((n) => n + 1);
