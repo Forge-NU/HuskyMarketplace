@@ -18,6 +18,7 @@ import {
 } from "@/lib/listings/model";
 import styles from "@/components/ui/marketplace/UI.module.css";
 import { useSaved } from "./useSaved";
+import ListingActions from "@/components/reports/ListingActions";
 import SaveButton, { SavedError } from "./SaveButton";
 export default function ListingDetail({ id }: { id: string }) {
   const [item, setItem] = useState<Listing | null>(null),
@@ -42,7 +43,7 @@ export default function ListingDetail({ id }: { id: string }) {
           record = await loadListing(client, id);
         if (!active) return;
         const own = record?.seller_id === user.id;
-        if (record && !own && !isApproved(record)) {
+        if (record && !own && !isApproved(record) && record.status !== "sold") {
           setItem(null);
           return;
         }
@@ -195,6 +196,7 @@ export default function ListingDetail({ id }: { id: string }) {
                       View seller profile →
                     </Link>
                   </p>
+                  <ListingActions item={item} owner={owner} onChange={reload} />
                   {owner && (
                     <>
                       <p className={styles.notice}>
