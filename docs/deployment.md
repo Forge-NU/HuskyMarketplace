@@ -83,7 +83,7 @@ Use the staged origin for its first pass. The 28 checks use GET requests without
 | Fonts fail to download during a build                 | Network access to Google Fonts; preserve Archivo and DM Sans                                                   |
 | Old UI or fonts after release                         | Deployed commit and domain assignment; do not assume the local checkout is live                                |
 | Sign-in reaches a device check but data will not load | Device flag, installed migration history and verified session; do not disable RLS or the device gate           |
-| Profile photo cannot save                             | Whether the reviewed private-bucket migration is installed; surface the error rather than claiming success     |
+| Profile photo cannot save                             | Whether the reviewed private-bucket migration is installed; check the upload response and displayed error      |
 | Browse is empty or unavailable                        | Actual listing status/availability and query errors; never replace failed live requests with sample records    |
 | Verification email is delayed                         | Compare Supabase/Brevo send events with message headers; the resend countdown does not measure delivery        |
 | FastAPI feature fails                                 | Backend URL and deployment with its owner; changing `NEXT_PUBLIC_API_URL` does not connect unfinished features |

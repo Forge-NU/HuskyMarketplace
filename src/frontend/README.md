@@ -21,7 +21,7 @@ Create `.env.local` only if it does not already exist. Fill in `SUPABASE_URL`, t
 
 New students register with a Northeastern email and password, confirm the eight-digit email code, complete account setup, and go Home. Existing students use their email and password. Password recovery and device verification use email codes. Remembered browsers can return without another code; temporary sign-in does not retain device trust.
 
-The forms provide validation, but database policies and RPCs enforce access. Presentation fields in Auth metadata never authorize a student or device. Account and photo follow-up work is in #52; public seller fields are separate in #46.
+The forms provide validation, but database policies and RPCs enforce access. Presentation fields in Auth metadata never authorize a student or device. The released account follow-ups are in #52/#57, with the public profile columns from #46. Display name, username, bio and area save in the owner-scoped profiles row; campus and school year remain private account metadata.
 
 ## Routes and code
 
@@ -64,6 +64,7 @@ To run the same connected checks locally, follow [the database setup](../../supa
 
 ```bash
 npx --yes supabase@3.4.0 status --output json > /tmp/husky-local-status.json
+python3 scripts/test-moving-race.py
 node scripts/test-marketplace.mjs /tmp/husky-local-status.json
 ```
 
