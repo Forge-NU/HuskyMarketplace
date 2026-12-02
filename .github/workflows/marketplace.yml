@@ -1,0 +1,70 @@
+name: Marketplace checks
+
+on:
+  pull_request:
+  push:
+    branches: [main, feature/release-readiness]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: marketplace-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend tests, lint and types
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: src/frontend
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 26.12.1
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint -- --max-warnings=0
+      - run: npx next typegen && npx tsc --noEmit
+
+  database-and-browser:
+    name: Fresh migrations, database and browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      HUSKY_TEST_DB_CONTAINER: supabase_db_software-team-3
+      HUSKY_TEST_OUTPUT: /tmp/husky-marketplace-tests
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 26.12.1
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+      - run: npm ci
+        working-directory: src/frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: src/frontend
+      - name: Install the migrations into local Supabase
+        run: npx --yes supabase@3.4.0 start -x studio,postgres-meta,edge-runtime,logflare,vector,realtime,supavisor,imgproxy > /tmp/husky-local-start.log 2>&1
+      - name: Rebuild from migrations and seed categories
+        run: npx --yes supabase@3.4.0 db reset
+      - name: Run database tests
+        run: npx --yes supabase@3.4.0 test db supabase/tests/database
+      - name: Check local database security
+        run: npx --yes supabase@3.4.0 db advisors --type security --level warn --fail-on warn
+      - name: Enable device checks only in the runner's local database
+        run: docker exec supabase_db_software-team-3 psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'UPDATE private.device_verification_settings SET enabled=true;'
+      - name: Build and test the connected app
+        run: |
+          npx --yes supabase@3.4.0 status --output json > /tmp/husky-local-status.json
+          node scripts/test-marketplace.mjs /tmp/husky-local-status.json
+      - name: Stop local services
+        if: always()
+        run: npx --yes supabase@3.4.0 stop

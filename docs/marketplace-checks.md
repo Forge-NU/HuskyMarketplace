@@ -11,8 +11,8 @@ Checked locally on December 1, 2026 with the messaging, offers, moving help, sel
 
 ## Results
 
-- 152 unit tests.
-- 17 pgTAP files, 372 assertions against disposable local Supabase.
+- 154 unit tests.
+- 18 pgTAP files, 381 assertions against disposable local Supabase rebuilt from the checked-in migrations.
 - 196 local walkthrough checks: profiles 8, auth 40, Saved 20, listings 19, photo editing 8, seller profiles 9, listing reports 9, messages 18, offers 11, moving help 10, message review 5, navigation/accessibility 29 and search 10.
 - Production build, Next route types, TypeScript and changed-file lint passed.
 
@@ -20,6 +20,14 @@ The search walkthrough covers the real search vector, combined filters, free ite
 
 ## Before release
 
-These checks used local accounts and local Storage only. New migrations have not been applied to shared Supabase, and the feature branches have not been deployed. This was a combined-schema test, not a clean production migration rehearsal.
+These checks used local accounts and local Storage only. New migrations have not been applied to shared Supabase, and the feature branches have not been deployed. A separate local rehearsal now installs the checked-in schema from empty and reruns it through CLI reset. This does not migrate a populated hosted database.
 
-Review the feature migrations and the moderator-role dependency before rollout. Hosted multi-account checks, the deferred private auth checks, physical-device testing and a manual screen-reader pass remain. The email delivery delay is still external to the remembered-device flow. Full AI moderation and its hosting remain separate backend work.
+Review the feature migrations and Allan’s unchanged moderator-role prerequisite before rollout. The local security advisor is clean after the version-helper search-path fix. Hosted multi-account checks, the deferred private auth checks, physical-device testing and a manual screen-reader pass remain. The email delivery delay is still external to the remembered-device flow. Full AI moderation and its hosting remain separate backend work.
+
+## Release-readiness follow-up
+
+The first clean install correctly stopped at the missing moderator prerequisite. Its unchanged migration is now included for review, without memberships or the AI worker. Device-check tests enable enforcement inside their rolled-back transaction instead of depending on earlier test state.
+
+The Marketplace checks workflow runs on pull requests and the release-readiness branch. It uses only local services, a read-only GitHub token and no deployment credentials. Local fixtures use configurable Docker names rather than a developer’s machine. The runner’s tests reject hosted database and mailbox origins before a build starts.
+
+Full frontend lint passes without warnings. The older demo-card subscription now uses React’s external-store hook; its fonts, colors and save behavior are preserved. Current Figma screens and review-only feature screens are documented in the frontend QA handoff.

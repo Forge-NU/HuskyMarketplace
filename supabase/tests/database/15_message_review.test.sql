@@ -1,6 +1,7 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SELECT no_plan();
+UPDATE private.device_verification_settings SET enabled=true;
 INSERT INTO auth.users(id,email) VALUES
 ('a5555555-5555-4555-8555-555555555555','review_a@northeastern.edu'),('b5555555-5555-4555-8555-555555555555','review_b@northeastern.edu'),('c5555555-5555-4555-8555-555555555555','review_other@northeastern.edu'),('d5555555-5555-4555-8555-555555555555','review_mod@northeastern.edu');
 INSERT INTO private.moderators(user_id) VALUES('d5555555-5555-4555-8555-555555555555');

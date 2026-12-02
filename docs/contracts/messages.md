@@ -9,7 +9,7 @@
 - Sending is limited to 1,000 characters and ten messages per minute per student. Starting conversations is limited to five per minute. The database serializes these checks.
 - Sends use a stable message ID, so retrying an uncertain response does not send a second copy. Only the recipient can set a received message to read.
 - Either participant can stop messages in that conversation. Both can still read its history; each controls only their own stop/resume preference. This does not block someone across all listings.
-- A participant can report a received message. Reports are private to the reporter and database administrators. A team member still needs to own report review before launch; there is no automatic moderation action or new admin inbox.
+- A participant can report a received message. Reports are private to the reporter. #66 adds moderator access to the reported message snapshot, a review queue and conversation stops; see [message report review](message-report-review.md). A team member still needs to own review before launch.
 - Deleted or hidden listings retain the conversation but close sending. Deleted accounts clear their participant reference and close sending. Existing sender foreign keys still remove that account's messages when the account is deleted.
 
 ## Retrieval
@@ -26,4 +26,4 @@ Merge and apply the reviewed migration before deploying this frontend. Do not ap
 
 Run `npm test`, `npx next typegen`, `npx tsc --noEmit`, lint on changed code and `npm run build` in `src/frontend`. Run `supabase/tests/database/10_messages.test.sql` against disposable local Supabase; its fixtures roll back.
 
-For the browser walkthrough, set `MESSAGES_TEST_URL`, `MESSAGES_TEST_SUPABASE_URL`, `MESSAGES_TEST_MAIL_URL` and `MESSAGES_TEST_ANON_KEY` to local services, then run `node --experimental-strip-types tests/messages.e2e.mjs`. The test rejects hosted URLs. The history-pagination fixture uses the existing `colima-husky-tests` Docker context and `supabase_db_husky-login-final` container; it changes only synthetic local message dates. `MESSAGES_TEST_SCREENSHOT_DIR` optionally saves screenshots.
+For the browser walkthrough, set `MESSAGES_TEST_URL`, `MESSAGES_TEST_SUPABASE_URL`, `MESSAGES_TEST_MAIL_URL` and `MESSAGES_TEST_ANON_KEY` to local services, then run `node --experimental-strip-types tests/messages.e2e.mjs`. The test rejects hosted URLs. The history-pagination fixture uses the local `HUSKY_TEST_DB_CONTAINER` (default `supabase_db_software-team-3`) and optional `DOCKER_CONTEXT`; it changes only synthetic local message dates. `MESSAGES_TEST_SCREENSHOT_DIR` optionally saves screenshots.

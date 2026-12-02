@@ -1,5 +1,7 @@
 # Frontend QA
 
+The current combined feature results are in [marketplace checks](marketplace-checks.md). Earlier runs below are dated records; their counts and rollout notes describe those commits. They do not replace the current release checklist.
+
 Related to #12, #16, #19 and #25. Local checks repeated on November 23, 2026 with a temporary combined copy of #52, #53, #55 and #56. None of those PRs was merged or deployed for testing. Students, listing photos and browser state are synthetic and local.
 
 ## Local checklist
@@ -19,7 +21,7 @@ The 640 and 320 CSS-pixel checks cover reflow equivalent to 200% and 400% zoom f
 
 Each browser passed 23 page variants and 138 layout checks: 46 accessibility scans and 276 layout checks in total. Targeted interaction checks also passed for demo links, search/filter focus, Browse failure/retry, internal-route guards in the combined build, mobile field visibility and reduced-motion scrolling.
 
-## Combined PR checks
+## November 23 combined PR checks (historical)
 
 - [x] All four frontend branches combine without conflicts.
 - [x] All 100 frontend tests pass together.

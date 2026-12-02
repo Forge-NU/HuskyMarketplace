@@ -5,16 +5,13 @@ import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { execFileSync } from "node:child_process";
+import { runLocalSQL } from "./helpers/local-db.mjs";
 import { createRequire } from "node:module";
 import {
   startConversation,
   loadInbox,
   loadMessages,
   sendMessage,
-  readMessages,
-  setBlocked,
-  reportMessage,
 } from "../lib/messages/service.ts";
 
 // All accounts, mail and saves in this walkthrough belong to local Supabase.
@@ -416,25 +413,7 @@ try {
       INSERT INTO public.messages(id,conversation_id,sender_id,content) VALUES (message_id,'${historyThread}','${buyer.user.id}','History fixture ' || n);
       UPDATE public.messages SET created_at=now()-interval '1 day'+n*interval '1 second' WHERE id=message_id;
     END LOOP; END $$;`;
-  execFileSync(
-    "docker",
-    [
-      "--context",
-      "colima-husky-tests",
-      "exec",
-      "-i",
-      "supabase_db_husky-login-final",
-      "psql",
-      "-X",
-      "-U",
-      "postgres",
-      "-d",
-      "postgres",
-      "-v",
-      "ON_ERROR_STOP=1",
-    ],
-    { input: sql, stdio: ["pipe", "ignore", "pipe"] },
-  );
+  runLocalSQL(sql);
   await sellerPage.goto(base + `/messages?thread=${historyThread}`);
   await expect(
     sellerPage

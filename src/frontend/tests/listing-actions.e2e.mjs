@@ -11,7 +11,7 @@ import {
   loadReports,
   resolveReport,
 } from "../lib/reports/service.ts";
-import { execFileSync } from "node:child_process";
+import { runLocalSQL } from "./helpers/local-db.mjs";
 
 // All accounts, mail and saves in this walkthrough belong to local Supabase.
 function localURL(value) {
@@ -181,27 +181,8 @@ async function listing(number, submit = true) {
 try {
   const first = await listing(1),
     second = await listing(2);
-  execFileSync(
-    "docker",
-    [
-      "--context",
-      "colima-husky-tests",
-      "exec",
-      "-i",
-      "supabase_db_husky-login-final",
-      "psql",
-      "-X",
-      "-U",
-      "postgres",
-      "-d",
-      "postgres",
-      "-v",
-      "ON_ERROR_STOP=1",
-    ],
-    {
-      input: `INSERT INTO private.moderators(user_id) VALUES ('${moderator.user.id}');`,
-      stdio: ["pipe", "ignore", "pipe"],
-    },
+  runLocalSQL(
+    `INSERT INTO private.moderators(user_id) VALUES('${moderator.user.id}')`,
   );
   const buyerPage = await pageFor(buyer),
     ownerPage = await pageFor(owner),
