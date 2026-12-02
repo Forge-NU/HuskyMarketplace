@@ -190,6 +190,11 @@ export default function ListingDetail({ id }: { id: string }) {
                       Message seller
                     </Link>
                   )}
+                  <p>
+                    <Link href={`/seller/${item.seller_id}`}>
+                      View seller profile →
+                    </Link>
+                  </p>
                   {owner && (
                     <>
                       <p className={styles.notice}>
