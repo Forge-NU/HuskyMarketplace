@@ -113,7 +113,7 @@ Check the stable site after rollback. Hobby plans limit rollback to the immediat
 
 ## Feature-branch release order
 
-Review #59 separately. The connected stack is #60 → #63 → #64 → #61 → #62 → #65 → #66 → #67. The release-readiness follow-up includes the exact moderator-role prerequisite from Allan’s branch, clean-install checks, CI and updated design handoff. That prerequisite creates no moderator memberships and does not enable the AI worker.
+Review #59 separately. The connected stack is #69 → #60 → #63 → #64 → #61 → #62 → #65 → #66 → #67 → #68. PR #69 isolates the exact moderator-role prerequisite from Allan’s branch. PR #68 adds clean-install checks, the assignment-race fix, CI and the updated design handoff. That prerequisite creates no moderator memberships and does not enable the AI worker.
 
 Apply migrations in filename order from the exact reviewed release checkout, using the approved CLI process. The prerequisite is earlier-dated than the connected feature migrations, so do not install the feature migrations first. CI’s local success is not permission to change the shared database.
 

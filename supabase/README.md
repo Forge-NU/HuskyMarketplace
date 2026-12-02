@@ -19,6 +19,7 @@ For the connected browser walkthroughs, enable the gate **only in the disposable
 ```bash
 docker exec supabase_db_software-team-3 psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'UPDATE private.device_verification_settings SET enabled=true;'
 npx --yes supabase@3.4.0 status --output json > /tmp/husky-local-status.json
+python3 scripts/test-moving-race.py
 node scripts/test-marketplace.mjs /tmp/husky-local-status.json
 ```
 
@@ -33,6 +34,8 @@ Local Auth requires confirmation and uses the eight-digit code templates in `tem
 - `20261128000001_moderators.sql` is copied unchanged from Allan's moderation branch (`6bcd0ed`). It defines private role membership and the authenticated `is_moderator()` lookup. It assigns no moderators and does not enable AI moderation.
 - Messages precede offers; moving help extends conversations. Listing reports, moving review and message review require the moderator-role migration.
 - Photo editing preserves the draft/submission workflow and deletes files through the Storage API.
+
+PR #69 isolates the moderator prerequisite. PR #68 follows the connected feature stack and includes the workflow search-path fix and the post-lock assignment recheck. The deterministic race test uses two authenticated local sessions and verifies a withdrawn interest cannot become an assignment.
 
 The fresh-install rehearsal and browser suite use only these checked-in migrations. They do not install an extra dependency through the SQL Editor. The role and consumer migrations still need review before shared rollout.
 

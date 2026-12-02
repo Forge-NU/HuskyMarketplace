@@ -3,14 +3,14 @@ name: Marketplace checks
 on:
   pull_request:
   push:
-    branches: [main, feature/release-readiness]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: marketplace-${{ github.event.pull_request.number || github.ref }}
+  group: marketplace-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -61,6 +61,8 @@ jobs:
         run: npx --yes supabase@3.4.0 db advisors --type security --level warn --fail-on warn
       - name: Enable device checks only in the runner's local database
         run: docker exec supabase_db_software-team-3 psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'UPDATE private.device_verification_settings SET enabled=true;'
+      - name: Test selection against a concurrent withdrawal
+        run: python3 scripts/test-moving-race.py
       - name: Build and test the connected app
         run: |
           npx --yes supabase@3.4.0 status --output json > /tmp/husky-local-status.json

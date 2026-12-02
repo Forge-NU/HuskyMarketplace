@@ -91,4 +91,15 @@ These checks are separate from the local UI pass. Keep the related issues open u
 - [ ] Confirm final policy/contact text and photo permissions with the team.
 - [ ] Complete the joint launch review (#19, #25).
 
-Messaging, offers and moving help remain demonstrations. Their backend work is paused and is not counted as a passed live flow. The [deployment handoff](deployment.md) covers staging, release and rollback; this QA work does not enable Git deployments or change shared configuration.
+At the time of the November 23 checks, messaging, offers and moving help were demonstrations. The December 1 local connected checks supersede that limitation; the new feature stack still needs review and hosted acceptance. The [deployment handoff](deployment.md) covers staging, release and rollback; this QA work does not enable Git deployments or change shared configuration.
+
+## December 1 design handoff
+
+- [x] Desktop and Mobile contain 57 app screens: the earlier 33 plus 24 connected feature/state screens.
+- [x] Saved includes populated and empty account states. The older browser-local Saved examples are labeled Demo.
+- [x] Added messages, offers, moving help, seller profiles, photo editing, student reports and moderator review states from the local connected app.
+- [x] Preserved Archivo/DM Sans, the existing palette, shared headers/footers and discrete photo assets. New screens use editable native Figma layers and components.
+- [x] Corrected mobile heading wraps, inbox clipping, component text order, photo credits and hero contrast in the design file.
+- [x] Removed the obsolete live ribbon from current non-demo screens and updated Home's moving-help link and payment note.
+
+The Read first notes distinguish released Saved account states from review-only feature screens. Local test names and photos are illustrative; signed Storage URLs and browser sessions are not included in the design export. Earlier concept pages and dedicated demo examples remain separate. This sync does not deploy the feature stack.

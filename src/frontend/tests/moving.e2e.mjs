@@ -357,7 +357,7 @@ try {
     randomUUID(),
     "Available after class.",
   );
-  await Promise.allSettled([
+  const raceResults = await Promise.allSettled([
     chooseMovingStudent(owner.client, race, buyer.user.id),
     updateMovingInterest(buyer.client, interest, "withdrawn"),
   ]);
@@ -372,6 +372,14 @@ try {
       (raced.post.job_state === "open" &&
         !raced.assignment &&
         currentInterest.state === "withdrawn"),
+    JSON.stringify({
+      post: raced.post.job_state,
+      interest: currentInterest?.state,
+      assignment: raced.assignment?.user_id,
+      results: raceResults.map((r) =>
+        r.status === "fulfilled" ? "saved" : r.reason.message,
+      ),
+    }),
   );
   passed(
     "concurrent selection and withdrawal leave a consistent assignment and task status",
