@@ -156,6 +156,10 @@ export async function deleteListing(client: SupabaseClient, id: string) {
   await requireWorkflow(client);
   const user = await currentUser(client);
   const { data, error } = await client.rpc("delete_listing", { p_id: id });
+  if (error?.code === "55000")
+    throw new Error(
+      "This listing is awaiting review and cannot be deleted yet.",
+    );
   if (error || data !== true)
     throw new Error(
       "Could not confirm deletion. Refresh My listings before retrying.",
