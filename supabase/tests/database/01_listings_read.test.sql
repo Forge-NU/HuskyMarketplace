@@ -38,9 +38,9 @@ select results_eq(
 );
 
 select results_eq(
-  $$ select title from public.listings where seller_id = 'bbbbbbbb-0000-0000-0000-000000000000' and is_available $$,
-  $$ values ('B approved') $$,
-  'A sees only the approved listing of B, not drafts, pending, blocked, or sold'
+  $$ select title from public.listings where seller_id = 'bbbbbbbb-0000-0000-0000-000000000000' and is_available order by title $$,
+  $$ values ('B approved'), ('B sold') $$,
+  'A sees the approved and sold listing of B, not drafts, pending, or blocked'
 );
 
 select is_empty(
@@ -56,8 +56,8 @@ select is(
 
 select is(
   (select count(*)::int from public.listing_photos where photo_url like 'bbbbbbbb%'),
-  1,
-  'A sees photos of B only on the approved listing'
+  2,
+  'A sees photos of B only on the approved listing and sold listings'
 );
 
 select isnt_empty(
@@ -70,9 +70,9 @@ select isnt_empty(
 set local request.jwt.claims = '{"sub": "bbbbbbbb-0000-0000-0000-000000000000", "role": "authenticated", "session_id": "bbbbbbbb-0000-0000-0000-000000000000"}';
 
 select results_eq(
-  $$ select title from public.listings where seller_id = 'aaaaaaaa-0000-0000-0000-000000000000' $$,
-  $$ values ('A approved') $$,
-  'B sees only the approved listing of A'
+  $$ select title from public.listings where seller_id = 'aaaaaaaa-0000-0000-0000-000000000000'  order by title $$,
+  $$ values ('A approved'), ('A sold') $$,
+  'B sees only the approved and sold listings of A'
 );
 
 
