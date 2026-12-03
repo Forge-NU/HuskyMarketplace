@@ -12,7 +12,7 @@ npx --yes supabase@3.4.0 db reset
 npx --yes supabase@3.4.0 test db supabase/tests/database
 ```
 
-Use the explicit test directory. The connected feature branch has 18 pgTAP files and 381 assertions. Fixtures roll back, including tests that enable device enforcement. A fresh installation leaves the device gate inactive, as intended by its staged-rollout migration.
+Use the explicit test directory. The connected feature branch has 18 pgTAP files and 395 assertions. Fixtures roll back, including tests that enable device enforcement. A fresh installation leaves the device gate inactive, as intended by its staged-rollout migration.
 
 For the connected browser walkthroughs, enable the gate **only in the disposable local database**, then run the frontend runner from the repository root:
 

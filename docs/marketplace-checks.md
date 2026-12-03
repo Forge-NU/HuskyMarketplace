@@ -1,6 +1,6 @@
 # Marketplace integration checks
 
-Checked locally on December 1, 2026 with the messaging, offers, moving help, seller profile, listing reports, photo editing and message review branches combined.
+Latest local checks include the messaging, offers, moving help, seller profile, listing reports, photo editing and message review branches combined.
 
 ## Changes from this pass
 
@@ -8,11 +8,12 @@ Checked locally on December 1, 2026 with the messaging, offers, moving help, sel
 - Missing Browse count metadata shows an error with Retry instead of an empty result.
 - Home links to live moving help and no longer describes connected features as browser demos. Dedicated demo routes keep their sample-data labels.
 - Report tests target their own records. Database tests allow sold detail history and scope assertions to their fixtures.
+- Owner status updates check the old and new state together. Unsubmitted and withdrawn drafts cannot become sold; approved sales, withdrawals, RPC submission and moderator removal remain covered. The combined run includes Jayden’s dashboard-policy cleanup from #62.
 
 ## Results
 
 - 155 unit tests.
-- 18 pgTAP files, 381 assertions against disposable local Supabase rebuilt from the checked-in migrations.
+- 18 pgTAP files, 395 assertions against disposable local Supabase rebuilt from the checked-in migrations.
 - 196 local walkthrough checks: profiles 8, auth 40, Saved 20, listings 19, photo editing 8, seller profiles 9, listing reports 9, messages 18, offers 11, moving help 10, message review 5, navigation/accessibility 29 and search 10.
 - A deterministic two-session concurrency check rejects choosing a helper who withdrew while selection waited for the post lock.
 - Production build, Next route types, TypeScript and full frontend lint passed without warnings.
@@ -23,7 +24,7 @@ The search walkthrough covers the real search vector, combined filters, free ite
 
 These checks used local accounts and local Storage only. New migrations have not been applied to shared Supabase, and the feature branches have not been deployed. A separate local rehearsal now installs the checked-in schema from empty and reruns it through CLI reset. This does not migrate a populated hosted database.
 
-Review the feature migrations and Allan’s unchanged moderator-role prerequisite before rollout. The local security advisor is clean after the version-helper search-path fix. Hosted multi-account checks, the deferred private auth checks, physical-device testing and a manual screen-reader pass remain. The email delivery delay is still external to the remembered-device flow. Full AI moderation and its hosting remain separate backend work.
+Review the feature migrations and Allan’s unchanged moderator-role prerequisite before rollout. The local security advisor is clean after the version-helper search-path fix. Hosted multi-account checks, the deferred private auth checks, physical-device testing and a manual screen-reader pass remain. The email delivery delay is still external to the remembered-device flow. Full AI moderation and its hosting remain separate backend work. Open-report deletion protection remains a blocker under #62.
 
 ## Release-readiness follow-up
 
