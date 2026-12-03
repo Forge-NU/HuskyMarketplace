@@ -2,7 +2,7 @@
 -- so nobody can approve their own listing or touch someone else's.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(12);
 
 -- Test data: students A and B, each with a draft listing that has one photo.
 insert into auth.users (id, email) values
@@ -29,14 +29,9 @@ select throws_ok(
   '42501', null, 'A cannot insert a listing directly'
 );
 
-select lives_ok(
+select throws_ok(
   $$ update public.listings set status = 'approved' where id = 'a0000000-0000-0000-0000-000000000001' $$,
-  'A can run a status update on their own draft, but RLS matches no rows'
-);
-select is(
-  (select status from public.listings where id = 'a0000000-0000-0000-0000-000000000001'),
-  'draft',
-  'A cannot approve their own listing'
+  '42501', null, 'A cannot approve their own listing'
 );
 
 select throws_ok(
