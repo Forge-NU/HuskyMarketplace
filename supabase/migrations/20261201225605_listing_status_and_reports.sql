@@ -146,3 +146,25 @@ END $$;
 REVOKE ALL ON FUNCTION private.record_listing_report_decision() FROM PUBLIC,anon,authenticated;
 CREATE TRIGGER record_listing_report_decision AFTER UPDATE OF status ON public.reports FOR EACH ROW
 WHEN(OLD.status='open' AND NEW.status IN('dismissed','actioned')) EXECUTE FUNCTION private.record_listing_report_decision();
+
+-- Keep report and decision history when a resolved listing is deleted.
+ALTER TABLE public.reports
+  DROP CONSTRAINT reports_listing_id_fkey,
+  ADD CONSTRAINT reports_listing_id_fkey FOREIGN KEY (listing_id)
+    REFERENCES public.listings(id) ON DELETE SET NULL;
+CREATE INDEX reports_by_listing ON public.reports(listing_id) WHERE listing_id IS NOT NULL;
+
+-- Reject the listing deletion if the foreign key would detach an open report.
+CREATE FUNCTION private.prevent_open_listing_report_detachment()
+RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
+BEGIN
+  RAISE EXCEPTION 'This listing is awaiting review and cannot be deleted yet.'
+    USING ERRCODE = '55000';
+END;
+$$;
+REVOKE ALL ON FUNCTION private.prevent_open_listing_report_detachment() FROM PUBLIC, anon, authenticated;
+CREATE TRIGGER prevent_open_listing_report_detachment
+  BEFORE UPDATE OF listing_id ON public.reports
+  FOR EACH ROW
+  WHEN (OLD.status = 'open' AND OLD.listing_id IS NOT NULL AND NEW.listing_id IS NULL)
+  EXECUTE FUNCTION private.prevent_open_listing_report_detachment();
