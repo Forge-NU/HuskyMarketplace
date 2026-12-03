@@ -1,5 +1,5 @@
--- Students can't write listings or photos directly (#33: all writes go through RPCs),
--- so nobody can approve their own listing or touch someone else's.
+-- Listing content and photo attachment use the workflow RPCs.
+-- Owners may withdraw listings and remove private draft photos; approval and other owners stay protected.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(12);
@@ -14,7 +14,8 @@ insert into public.listings (id, seller_id, title, status) values
   ('b0000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000000', 'B draft', 'draft');
 
 insert into public.listing_photos (listing_id, photo_url, sort_order) values
-  ('a0000000-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000000/a0000000-0000-0000-0000-000000000001/1.webp', 0);
+  ('a0000000-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000000/a0000000-0000-0000-0000-000000000001/1.webp', 0),
+  ('b0000000-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000000/b0000000-0000-0000-0000-000000000001/1.webp', 0);
 
 
 -- Signed in as student A ------------------------------------------------------
@@ -55,9 +56,9 @@ select throws_ok(
   '42501', null, 'A cannot attach a photo to the listing of B'
 );
 
-select throws_ok(
-  $$ delete from public.listing_photos where listing_id = 'a0000000-0000-0000-0000-000000000001' $$,
-  '42501', null, 'A cannot delete photo rows directly'
+select is_empty(
+  $$ delete from public.listing_photos where listing_id = 'b0000000-0000-0000-0000-000000000001' RETURNING id $$,
+  'A cannot delete photo rows from another owner'
 );
 
 select throws_ok(

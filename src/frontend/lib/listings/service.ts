@@ -152,7 +152,9 @@ export async function submitDraft(client: SupabaseClient, id: string) {
     );
 }
 export async function deleteListing(client: SupabaseClient, id: string) {
+  if (!UUID.test(id)) throw new Error("This listing is unavailable.");
   await requireWorkflow(client);
+  const user = await currentUser(client);
   const { data, error } = await client.rpc("delete_listing", { p_id: id });
   if (error?.code === "55000")
     throw new Error(
@@ -162,6 +164,28 @@ export async function deleteListing(client: SupabaseClient, id: string) {
     throw new Error(
       "Could not confirm deletion. Refresh My listings before retrying.",
     );
+  const folder = `${user.id}/${id}`;
+  for (let page = 0; page < 20; page++) {
+    const files = await client.storage
+      .from(BUCKET)
+      .list(folder, { limit: 100 });
+    if (files.error)
+      throw new Error(
+        "The listing was deleted, but photo cleanup needs a retry. Retry deletion to finish.",
+      );
+    const paths = (files.data ?? [])
+      .filter((file) => file.id)
+      .map((file) => `${folder}/${file.name}`);
+    if (!paths.length) return;
+    const removed = await client.storage.from(BUCKET).remove(paths);
+    if (removed.error || !removed.data?.length)
+      throw new Error(
+        "The listing was deleted, but photo cleanup needs a retry. Retry deletion to finish.",
+      );
+  }
+  throw new Error(
+    "The listing was deleted. Retry deletion to finish cleaning up its remaining photos.",
+  );
 }
 export async function signedPhotos(client: SupabaseClient, item: Listing) {
   const paths = photoPaths(item);
@@ -213,4 +237,61 @@ export async function loadListingPage(
     .range(start, start + PAGE_SIZE - 1);
   if (error) throw new Error("Could not load listings. Please retry.");
   return { items: (data ?? []) as unknown as Listing[], count: count ?? 0 };
+}
+
+export function nextPhotoOrder(used: number[]) {
+  const order = [0, 1, 2, 3, 4].find((n) => !used.includes(n));
+  if (order === undefined)
+    throw new Error("Choose at most five photos per listing.");
+  return order;
+}
+export async function withdrawListing(client: SupabaseClient, id: string) {
+  if (!UUID.test(id)) throw new Error("This listing is unavailable.");
+  const user = await currentUser(client);
+  const { data, error } = await client
+    .from("listings")
+    .update({ status: "draft" })
+    .eq("id", id)
+    .eq("seller_id", user.id)
+    .eq("status", "approved")
+    .eq("is_available", true)
+    .select("id")
+    .maybeSingle();
+  if (error || !data)
+    throw new Error(
+      "The listing changed or could not be withdrawn. Refresh and try again.",
+    );
+}
+export async function removeDraftPhoto(
+  client: SupabaseClient,
+  id: string,
+  photoId: string,
+) {
+  if (!UUID.test(id) || !UUID.test(photoId))
+    throw new Error("This photo is unavailable.");
+  const user = await currentUser(client),
+    item = await loadListing(client, id);
+  if (!item || item.seller_id !== user.id || item.status !== "draft")
+    throw new Error("Only your private draft photos can be removed.");
+  const photo = item.listing_photos.find((p) => p.id === photoId);
+  if (!photo) return;
+  const file = await client.storage.from(BUCKET).remove([photo.photo_url]);
+  if (file.error)
+    throw new Error(
+      "The photo file could not be removed. Your draft is private; retry removal.",
+    );
+  const detached = await client
+    .from("listing_photos")
+    .delete()
+    .eq("id", photoId)
+    .eq("listing_id", id)
+    .select("id");
+  if (detached.error)
+    throw new Error(
+      "The file was removed, but the draft still needs updating. Retry removal before submitting.",
+    );
+  if (!detached.data?.length)
+    throw new Error(
+      "The listing changed while removing its photo. Refresh before trying again.",
+    );
 }

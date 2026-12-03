@@ -19,6 +19,8 @@ import {
   uploadPhotos,
   submitDraft,
   signedPhotos,
+  removeDraftPhoto,
+  nextPhotoOrder,
   type Upload,
 } from "@/lib/listings/service";
 import {
@@ -28,6 +30,7 @@ import {
   validatePhoto,
   message,
   type Details,
+  type Listing,
 } from "@/lib/listings/model";
 import styles from "@/components/ui/marketplace/UI.module.css";
 import ListingPreview from "./ListingPreview";
@@ -43,6 +46,9 @@ export default function ListingEditor({ editId }: { editId?: string }) {
     [retry, setRetry] = useState(0);
   const [photos, setPhotos] = useState<{ file: File; preview: string }[]>([]);
   const [existingCount, setExistingCount] = useState(0);
+  const [existingRecords, setExistingRecords] = useState<
+    Listing["listing_photos"]
+  >([]);
   const [existingPhotos, setExistingPhotos] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
   const [uploadCount, setUploadCount] = useState(0);
@@ -86,6 +92,11 @@ export default function ListingEditor({ editId }: { editId?: string }) {
             condition: item.condition ?? "",
             location: item.location ?? "",
           });
+          setExistingRecords(
+            [...item.listing_photos].sort(
+              (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0),
+            ),
+          );
           setExistingCount(item.listing_photos.length);
           setSaved(true);
           setReady(item.listing_photos.length > 0);
@@ -173,15 +184,66 @@ export default function ListingEditor({ editId }: { editId?: string }) {
         uploads.current.push({
           path: `${userId.current}/${id.current}/${crypto.randomUUID()}.webp`,
           file: photos[i].file,
-          order: existingCount + i,
+          order: nextPhotoOrder([
+            ...existingRecords.map((p) => p.sort_order ?? 0),
+            ...uploads.current.map((p) => p.order),
+          ]),
           uploaded: false,
           attached: false,
         });
       setUploadCount(uploads.current.length);
       await uploadPhotos(client, id.current, uploads.current);
-      setReady(true);
+      const refreshed = await loadListing(client, id.current);
+      if (
+        !refreshed ||
+        refreshed.seller_id !== userId.current ||
+        refreshed.status !== "draft"
+      )
+        throw new Error(
+          "The listing changed while saving. Refresh before continuing.",
+        );
+      const savedUrls = await signedPhotos(client, refreshed).catch(() => []);
+      setExistingRecords(
+        [...refreshed.listing_photos].sort(
+          (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0),
+        ),
+      );
+      setExistingPhotos(savedUrls);
+      setExistingCount(refreshed.listing_photos.length);
+      urls.current.forEach((url) => URL.revokeObjectURL(url));
+      urls.current = [];
+      uploads.current = [];
+      setPhotos([]);
+      setUploadCount(0);
+      setReady(refreshed.listing_photos.length > 0);
       setNotice(
         "Draft and photos saved privately. Submit it when you are ready for moderation.",
+      );
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+  async function removeSavedPhoto(photoId: string, index: number) {
+    if (
+      lock.current ||
+      !window.confirm("Remove this photo from your private draft?")
+    )
+      return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    setReady(false);
+    try {
+      await removeDraftPhoto(createClient(), id.current, photoId);
+      setExistingRecords((rows) => rows.filter((p) => p.id !== photoId));
+      setExistingPhotos((rows) => rows.filter((_, i) => i !== index));
+      setExistingCount((n) => n - 1);
+      setNotice(
+        "Photo removed. Add a replacement or save your remaining photos before submitting.",
       );
     } catch (e) {
       setError(message(e));
@@ -248,11 +310,31 @@ export default function ListingEditor({ editId }: { editId?: string }) {
                 />
                 {existingCount > 0 && (
                   <p>
-                    {existingCount} saved photo(s). Existing photo replacement
-                    is not available yet.
+                    {existingCount} saved photo(s). Remove a saved photo to
+                    replace it. Changes stay private until you submit again.
                   </p>
                 )}
                 <div className={styles.photoPreview}>
+                  {existingRecords.map((p, i) => (
+                    <div key={p.id}>
+                      {existingPhotos[i] ? (
+                        <img
+                          src={existingPhotos[i]}
+                          alt={`Saved photo ${i + 1}`}
+                        />
+                      ) : (
+                        <p>Photo preview unavailable</p>
+                      )}
+                      <button
+                        type="button"
+                        className={styles.secondaryButton}
+                        disabled={busy}
+                        onClick={() => removeSavedPhoto(p.id, i)}
+                      >
+                        Remove saved photo {i + 1}
+                      </button>
+                    </div>
+                  ))}
                   {photos.map((p, i) => (
                     <div key={p.preview}>
                       <img src={p.preview} alt={`Selected photo ${i + 1}`} />
