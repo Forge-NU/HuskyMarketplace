@@ -20,6 +20,7 @@ export default function UIItem({ id }: { id: string }) {
   const [photoIndex, setPhotoIndex] = useState(0),
     [saved, setSaved] = useState(false);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Read the browser-local demo after mount.
     setItem(getListings().find((x) => x.id === Number(id)));
     setSaved(getSaved().includes(String(id)));
   }, [id]);
@@ -93,7 +94,7 @@ export default function UIItem({ id }: { id: string }) {
               {!own ? (
                 <Link
                   className={styles.primaryButton}
-                  href={`/messages?item=${item.id}`}
+                  href={`/demo/messages?item=${item.id}`}
                 >
                   Message seller
                 </Link>
@@ -105,7 +106,7 @@ export default function UIItem({ id }: { id: string }) {
               {!own && item.price > 0 && (
                 <Link
                   className={styles.secondaryButton}
-                  href={`/messages?offer=${item.id}`}
+                  href={`/demo/messages?offer=${item.id}`}
                 >
                   Make an offer
                 </Link>
