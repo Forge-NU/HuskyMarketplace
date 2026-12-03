@@ -7,19 +7,25 @@ WITH CHECK(seller_id=(SELECT auth.uid()) AND status='draft');
 CREATE POLICY "Owners lock their private drafts" ON public.listings FOR UPDATE TO authenticated
 USING(seller_id=(SELECT auth.uid()) AND status='draft')
 WITH CHECK(seller_id=(SELECT auth.uid()) AND status='draft');
-CREATE FUNCTION private.check_listing_withdrawal() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+-- RLS combines permissive policies, so validate the old and new owner states together.
+CREATE FUNCTION private.check_listing_owner_transition() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
 BEGIN
- IF current_user='authenticated' AND NEW.status='draft' THEN
-  IF OLD.seller_id<>auth.uid() OR OLD.status NOT IN ('draft','approved') OR (OLD.status='approved' AND OLD.is_available IS DISTINCT FROM true)
-   OR (to_jsonb(NEW)-ARRAY['status','updated_at','search_vector']) IS DISTINCT FROM (to_jsonb(OLD)-ARRAY['status','updated_at','search_vector']) THEN
-   RAISE EXCEPTION 'Only an available listing can be withdrawn without other changes' USING ERRCODE='42501';
+ IF current_user='authenticated' AND OLD.seller_id=auth.uid() THEN
+  IF (
+   (OLD.status='draft' AND NEW.status='draft' AND NEW.is_available IS NOT DISTINCT FROM OLD.is_available)
+   OR (OLD.status='approved' AND OLD.is_available=true AND (
+    (NEW.status='draft' AND NEW.is_available IS NOT DISTINCT FROM OLD.is_available)
+    OR (NEW.status='sold' AND NEW.is_available=false)
+   ))
+  ) IS NOT TRUE OR (to_jsonb(NEW)-ARRAY['status','is_available','updated_at','search_vector']) IS DISTINCT FROM (to_jsonb(OLD)-ARRAY['status','is_available','updated_at','search_vector']) THEN
+   RAISE EXCEPTION 'Only an available approved listing can be withdrawn or marked sold' USING ERRCODE='42501';
   END IF;
   NEW.updated_at:=clock_timestamp();
  END IF;
  RETURN NEW;
 END $$;
-REVOKE ALL ON FUNCTION private.check_listing_withdrawal() FROM PUBLIC,anon,authenticated;
-CREATE TRIGGER check_listing_withdrawal BEFORE UPDATE ON public.listings FOR EACH ROW EXECUTE FUNCTION private.check_listing_withdrawal();
+REVOKE ALL ON FUNCTION private.check_listing_owner_transition() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER check_listing_owner_transition BEFORE UPDATE ON public.listings FOR EACH ROW EXECUTE FUNCTION private.check_listing_owner_transition();
 
 GRANT DELETE ON public.listing_photos TO authenticated;
 CREATE POLICY "Owners remove photos from private drafts" ON public.listing_photos FOR DELETE TO authenticated
