@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { WORKFLOW_VERSION } from "../lib/listings/model.ts";
+import { deleteListing } from "../lib/listings/service.ts";
 import {
   markSold,
   reportListing,
@@ -63,4 +65,26 @@ test("a session change prevents returning a report page", async () => {
     from: () => query,
   };
   await assert.rejects(loadReports(client), /session changed/);
+});
+
+test("a report hold shows the review message without starting photo cleanup", async () => {
+  const client = {
+    auth: {
+      getUser: async () => ({
+        data: { user: { id: randomUUID() } },
+        error: null,
+      }),
+    },
+    rpc: async (name) =>
+      name === "listing_workflow_version"
+        ? { data: WORKFLOW_VERSION, error: null }
+        : { data: null, error: { code: "55000" } },
+    storage: {
+      from: () => assert.fail("A rejected deletion must not remove photos"),
+    },
+  };
+  await assert.rejects(
+    deleteListing(client, randomUUID()),
+    /awaiting review and cannot be deleted yet/,
+  );
 });
