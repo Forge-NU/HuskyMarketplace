@@ -95,6 +95,7 @@ export default function MovingDetail({ id }: { id: string }) {
   return (
     <UIShell live>
       <main
+        tabIndex={-1}
         id="main-content"
         className={styles.content}
         style={{ maxWidth: 900, overflowWrap: "anywhere" }}

@@ -300,7 +300,11 @@ export default function UIAuth({ mode }: { mode: Mode }) {
   }
   return (
     <UIShell live>
-      <main className={`${styles.content} ${styles.authFlow}`}>
+      <main
+        tabIndex={-1}
+        id="main-content"
+        className={`${styles.content} ${styles.authFlow}`}
+      >
         <div className={styles.authLayout}>
           <section className={styles.authCard}>
             <p className={styles.eyebrow}>

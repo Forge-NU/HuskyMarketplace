@@ -110,6 +110,7 @@ export default function MovingEditor({
   return (
     <UIShell live>
       <main
+        tabIndex={-1}
         id="main-content"
         className={styles.content}
         style={{ maxWidth: 760, overflowWrap: "anywhere" }}

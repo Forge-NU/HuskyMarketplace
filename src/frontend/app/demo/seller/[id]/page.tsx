@@ -11,14 +11,14 @@ export default function SellerPage() {
   if (!seller)
     return (
       <UIShell>
-        <main className={styles.content}>
+        <main tabIndex={-1} id="main-content" className={styles.content}>
           <h1>Seller not found.</h1>
         </main>
       </UIShell>
     );
   return (
     <UIShell>
-      <main className={styles.content}>
+      <main tabIndex={-1} id="main-content" className={styles.content}>
         <header className={styles.contentHead}>
           <p className={styles.eyebrow}>CAMPUS SELLER</p>
           <h1>Meet {seller.name}.</h1>

@@ -138,7 +138,7 @@ function Messenger() {
   }
   return (
     <UIShell>
-      <main className={styles.content}>
+      <main tabIndex={-1} id="main-content" className={styles.content}>
         <header className={styles.contentHead}>
           <p className={styles.eyebrow}>CAMPUS CONVERSATIONS</p>
           <h1>Messages &amp; offers.</h1>

@@ -167,9 +167,7 @@ export default function UIShell({
           </div>
         </div>
       </header>
-      <div id="main-content" tabIndex={-1}>
-        {children}
-      </div>
+      <div>{children}</div>
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <div>
@@ -178,8 +176,8 @@ export default function UIShell({
             </Link>
             <p>
               Independent student-led marketplace project. Not affiliated with
-              or endorsed by Northeastern University. Sample listings and
-              conversations are not real transactions.
+              or endorsed by Northeastern University. Demo pages use sample
+              listings and conversations.
             </p>
           </div>
           <nav aria-label="Footer navigation">

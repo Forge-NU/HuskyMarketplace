@@ -96,7 +96,7 @@ export default function ListingDetail({ id }: { id: string }) {
   }
   return (
     <UIShell live>
-      <main className={styles.content}>
+      <main tabIndex={-1} id="main-content" className={styles.content}>
         <Link href="/browse">Browse listings →</Link>
         {loading ? (
           <p role="status">Loading listing…</p>

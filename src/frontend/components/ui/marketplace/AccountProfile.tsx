@@ -181,7 +181,11 @@ export default function AccountProfile({ setup = false }: { setup?: boolean }) {
   }
   return (
     <UIShell live>
-      <main className={`${styles.content} ${styles.profileContent}`}>
+      <main
+        tabIndex={-1}
+        id="main-content"
+        className={`${styles.content} ${styles.profileContent}`}
+      >
         <div className={styles.setupLayout}>
           <header className={styles.setupIntro}>
             <p className={styles.eyebrow}>

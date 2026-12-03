@@ -30,7 +30,7 @@ const safety = [
 export default function SafetyPage() {
   return (
     <UIShell>
-      <main className={styles.content}>
+      <main tabIndex={-1} id="main-content" className={styles.content}>
         <header className={styles.contentHead}>
           <p className={styles.eyebrow}>STUDENT MARKETPLACE SAFETY</p>
           <h1>Make every meetup a safer one.</h1>

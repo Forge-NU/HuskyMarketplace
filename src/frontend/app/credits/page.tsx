@@ -5,7 +5,7 @@ import styles from "@/components/ui/marketplace/UI.module.css";
 export default function CreditsPage() {
   return (
     <UIShell>
-      <main className={styles.content}>
+      <main tabIndex={-1} id="main-content" className={styles.content}>
         <header className={styles.contentHead}>
           <p className={styles.eyebrow}>IMAGERY</p>
           <h1>Photo credits.</h1>

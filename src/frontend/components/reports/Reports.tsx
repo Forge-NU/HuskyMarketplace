@@ -63,6 +63,7 @@ export default function Reports({
   return (
     <UIShell live>
       <main
+        tabIndex={-1}
         id="main-content"
         className={styles.content}
         style={{ overflowWrap: "anywhere" }}
@@ -97,6 +98,7 @@ export default function Reports({
             <article
               className={styles.panel}
               key={r.id}
+              data-report-id={r.id}
               style={{ marginBottom: 16 }}
             >
               <h2>{r.reason}</h2>

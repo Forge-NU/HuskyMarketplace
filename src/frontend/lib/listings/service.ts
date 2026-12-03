@@ -235,8 +235,9 @@ export async function loadListingPage(
   const { data, error, count } = await query
     .order("id", { ascending: false })
     .range(start, start + PAGE_SIZE - 1);
-  if (error) throw new Error("Could not load listings. Please retry.");
-  return { items: (data ?? []) as unknown as Listing[], count: count ?? 0 };
+  if (error || count === null || data === null)
+    throw new Error("Could not load listings. Please retry.");
+  return { items: data as unknown as Listing[], count };
 }
 
 export function nextPhotoOrder(used: number[]) {

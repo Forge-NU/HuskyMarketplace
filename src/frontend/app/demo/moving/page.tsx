@@ -112,7 +112,11 @@ export default function MovingPage() {
   );
   return (
     <UIShell>
-      <main className={`${styles.content} ${styles.movingPage}`}>
+      <main
+        tabIndex={-1}
+        id="main-content"
+        className={`${styles.content} ${styles.movingPage}`}
+      >
         <header className={styles.contentHead}>
           <p className={styles.eyebrow}>STUDENT-TO-STUDENT SERVICES</p>
           <h1>Moving help, from students nearby.</h1>
