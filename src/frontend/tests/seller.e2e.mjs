@@ -5,7 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { execFileSync } from "node:child_process";
+import { runLocalSQL } from "./helpers/local-db.mjs";
 import { createRequire } from "node:module";
 import { loadSeller, loadSellerListings } from "../lib/profile/public.ts";
 import { saveProfilePhoto } from "../lib/profile/photo.ts";
@@ -292,26 +292,8 @@ try {
   );
   const movingId = randomUUID();
   assert.match(owner.user.id, /^[0-9a-f-]{36}$/);
-  execFileSync(
-    "docker",
-    [
-      "--context",
-      "colima-husky-tests",
-      "exec",
-      "-i",
-      "supabase_db_husky-login-final",
-      "psql",
-      "-X",
-      "-U",
-      "postgres",
-      "-d",
-      "postgres",
-      "-v",
-      "ON_ERROR_STOP=1",
-      "-c",
-      `BEGIN; SELECT set_config('request.jwt.claims','{"sub":"${owner.user.id}"}',true); INSERT INTO public.moving_posts(id,owner_id,kind,title,description,category,area,rate,rate_type,moderation_state) VALUES('${movingId}','${owner.user.id}','offer','Local seller moving service','Local synthetic service fixture','Carrying & loading','Fenway',18,'hour','approved'); COMMIT;`,
-    ],
-    { stdio: "pipe" },
+  runLocalSQL(
+    `BEGIN; SELECT set_config('request.jwt.claims','{"sub":"${owner.user.id}"}',true); INSERT INTO public.moving_posts(id,owner_id,kind,title,description,category,area,rate,rate_type,moderation_state) VALUES('${movingId}','${owner.user.id}','offer','Local seller moving service','Local synthetic service fixture','Carrying & loading','Fenway',18,'hour','approved'); COMMIT;`,
   );
   await page.reload();
   await expect(

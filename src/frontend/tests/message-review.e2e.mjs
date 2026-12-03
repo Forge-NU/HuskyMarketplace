@@ -89,7 +89,7 @@ async function student() {
   };
 }
 
-import { execFileSync } from "node:child_process";
+import { runLocalSQL } from "./helpers/local-db.mjs";
 import {
   startConversation,
   sendMessage,
@@ -100,26 +100,8 @@ const owner = await student(),
   buyer = await student(),
   stranger = await student(),
   moderator = await student();
-execFileSync(
-  "docker",
-  [
-    "--context",
-    "colima-husky-tests",
-    "exec",
-    "-i",
-    "supabase_db_husky-login-final",
-    "psql",
-    "-X",
-    "-U",
-    "postgres",
-    "-d",
-    "postgres",
-    "-v",
-    "ON_ERROR_STOP=1",
-    "-c",
-    `INSERT INTO private.moderators(user_id) VALUES('${moderator.user.id}')`,
-  ],
-  { stdio: "pipe" },
+runLocalSQL(
+  `INSERT INTO private.moderators(user_id) VALUES('${moderator.user.id}')`,
 );
 const browser = await chromium.launch(),
   contexts = [],

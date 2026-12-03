@@ -88,7 +88,7 @@ async function student() {
   };
 }
 
-import { execFileSync } from "node:child_process";
+import { runLocalSQL } from "./helpers/local-db.mjs";
 import {
   loadMovingDetail,
   loadMovingPost,
@@ -105,26 +105,8 @@ const owner = await student(),
   buyer = await student(),
   stranger = await student(),
   moderator = await student();
-execFileSync(
-  "docker",
-  [
-    "--context",
-    "colima-husky-tests",
-    "exec",
-    "-i",
-    "supabase_db_husky-login-final",
-    "psql",
-    "-X",
-    "-U",
-    "postgres",
-    "-d",
-    "postgres",
-    "-v",
-    "ON_ERROR_STOP=1",
-    "-c",
-    `INSERT INTO private.moderators(user_id) VALUES('${moderator.user.id}')`,
-  ],
-  { stdio: "pipe" },
+runLocalSQL(
+  `INSERT INTO private.moderators(user_id) VALUES('${moderator.user.id}')`,
 );
 const browser = await chromium.launch(),
   contexts = [];
@@ -375,7 +357,7 @@ try {
     randomUUID(),
     "Available after class.",
   );
-  await Promise.allSettled([
+  const raceResults = await Promise.allSettled([
     chooseMovingStudent(owner.client, race, buyer.user.id),
     updateMovingInterest(buyer.client, interest, "withdrawn"),
   ]);
@@ -390,6 +372,14 @@ try {
       (raced.post.job_state === "open" &&
         !raced.assignment &&
         currentInterest.state === "withdrawn"),
+    JSON.stringify({
+      post: raced.post.job_state,
+      interest: currentInterest?.state,
+      assignment: raced.assignment?.user_id,
+      results: raceResults.map((r) =>
+        r.status === "fulfilled" ? "saved" : r.reason.message,
+      ),
+    }),
   );
   passed(
     "concurrent selection and withdrawal leave a consistent assignment and task status",
@@ -440,7 +430,9 @@ try {
   ).toBeVisible();
   await page.getByRole("heading", { level: 1 }).click();
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.locator("article img").evaluateAll(async images=>{await Promise.all(images.map(img=>img.decode().catch(()=>{})));});
+  await page.locator("article img").evaluateAll(async (images) => {
+    await Promise.all(images.map((img) => img.decode().catch(() => {})));
+  });
   const shots = process.env.MOVING_TEST_SCREENSHOT_DIR;
   if (shots) {
     await mkdir(shots, { recursive: true });

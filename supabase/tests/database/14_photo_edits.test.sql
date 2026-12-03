@@ -1,6 +1,7 @@
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SELECT no_plan();
+UPDATE private.device_verification_settings SET enabled=true;
 INSERT INTO auth.users(id,email) VALUES('a4444444-4444-4444-8444-444444444444','photo_a@northeastern.edu'),('b4444444-4444-4444-8444-444444444444','photo_b@northeastern.edu');
 INSERT INTO private.verified_sessions(session_id,user_id,expires_at) VALUES('a4545454-4545-4545-8545-454545454545','a4444444-4444-4444-8444-444444444444',now()+interval '1 day'),('b4545454-4545-4545-8545-454545454545','b4444444-4444-4444-8444-444444444444',now()+interval '1 day');
 INSERT INTO public.listings(id,seller_id,title,status,is_available) VALUES
