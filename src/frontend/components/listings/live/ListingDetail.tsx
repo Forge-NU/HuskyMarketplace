@@ -17,6 +17,8 @@ import {
   type Listing,
 } from "@/lib/listings/model";
 import styles from "@/components/ui/marketplace/UI.module.css";
+import { useSaved } from "./useSaved";
+import SaveButton, { SavedError } from "./SaveButton";
 export default function ListingDetail({ id }: { id: string }) {
   const [item, setItem] = useState<Listing | null>(null),
     [images, setImages] = useState<string[]>([]),
@@ -30,6 +32,7 @@ export default function ListingDetail({ id }: { id: string }) {
     [confirm, setConfirm] = useState(false),
     [deleted, setDeleted] = useState(false);
   const lock = useRef(false);
+  const saved = useSaved(item && isApproved(item) ? [item.id] : []);
   useEffect(() => {
     let active = true;
     async function load() {
@@ -154,6 +157,16 @@ export default function ListingDetail({ id }: { id: string }) {
                   <div className={styles.detailPrice}>
                     {priceLabel(item.price)}
                   </div>
+                  {isApproved(item) && (
+                    <>
+                      <SaveButton
+                        id={item.id}
+                        title={item.title}
+                        controls={saved}
+                      />
+                      <SavedError controls={saved} />
+                    </>
+                  )}
                   <p>
                     {item.condition || "Condition not provided"} ·{" "}
                     {item.location || "Pickup area not provided"}
@@ -164,6 +177,8 @@ export default function ListingDetail({ id }: { id: string }) {
                         Status: {item.status}
                         {item.status === "pending" &&
                           ". Waiting for moderation; this listing is not public."}
+                        {item.status === "blocked" &&
+                          ". This listing is not public and cannot be edited or deleted."}
                       </p>
                       <div className={styles.detailActions}>
                         {item.status === "draft" && (
@@ -175,13 +190,15 @@ export default function ListingDetail({ id }: { id: string }) {
                           </Link>
                         )}
                         <Link href="/my-listings">My listings</Link>
-                        <button
-                          className={styles.secondaryButton}
-                          disabled={busy}
-                          onClick={() => setConfirm(true)}
-                        >
-                          Delete listing
-                        </button>
+                        {item.status !== "blocked" && (
+                          <button
+                            className={styles.secondaryButton}
+                            disabled={busy}
+                            onClick={() => setConfirm(true)}
+                          >
+                            Delete listing
+                          </button>
+                        )}
                         {confirm && (
                           <div role="alert">
                             <p>Delete this listing permanently?</p>

@@ -75,18 +75,12 @@ export default function UIShell({
       <a className={styles.skipLink} href="#main-content">
         Skip to content
       </a>
-      <div className={styles.demoRibbon}>
-        {live ? (
-          <>
-            <strong>HUSKY MARKETPLACE</strong> · live campus listings
-          </>
-        ) : (
-          <>
-            <strong>PHOTO-LED MARKETPLACE PREVIEW</strong> · sample listings and
-            browser-local demo actions
-          </>
-        )}
-      </div>
+      {!live && (
+        <div className={styles.demoRibbon}>
+          <strong>MARKETPLACE DEMO</strong>
+          <span>Sample activity saved on this device</span>
+        </div>
+      )}
       <header className={styles.siteHeader}>
         <div
           className={`${styles.headerInner} ${pathname === "/browse" ? styles.browseHeader : ""}`}
