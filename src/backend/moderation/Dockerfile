@@ -1,4 +1,4 @@
-# Runs the moderation worker on an always-on host (Hugging Face Space, Railway, Render).
+# Runs the moderation worker on an always-on host (currently an Oracle Cloud server, see DEPLOY.md).
 # Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY set as secrets on the host.
 FROM python:3.12-slim
 
