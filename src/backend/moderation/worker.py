@@ -53,7 +53,13 @@ def main():
     serve_health()
     print("Moderation worker running. Ctrl+C to stop.")
     while True:
-        for listing in client.rpc("listings_to_moderate").execute().data:
+        try:
+            listings = client.rpc("listings_to_moderate").execute().data
+        except Exception as e:
+            # Supabase is unreachable or not set up yet. Wait and try again.
+            print(f"ERROR  could not fetch listings: {e}")
+            listings = []
+        for listing in listings:
             try:
                 check(listing)
             except Exception as e:
