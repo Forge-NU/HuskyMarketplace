@@ -6,7 +6,7 @@ test("HEIC photos are detected by type or by name", () => {
   for (const file of [
     { name: "IMG_0001.HEIC", type: "image/heic" },
     { name: "photo.heif", type: "image/heif" },
-    // Chrome on Windows often gives HEIC files an empty type.
+    // Chrome on Windows sometimes gives HEIC files an empty type.
     { name: "IMG_0001.HEIC", type: "" },
     { name: "photo.heif", type: "" },
   ])

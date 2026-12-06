@@ -1,6 +1,3 @@
-// HEIC/HEIF photo support. Kept separate from compressImage so validation code
-// can detect HEIC without loading the image compression library.
-
 /** Converts a HEIC image to a JPEG blob. Tests pass a fake one. */
 export type ConvertHeic = (file: Blob) => Promise<Blob>;
 
