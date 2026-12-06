@@ -193,10 +193,18 @@ test("required fields and money are validated without treating blank as free", (
   ])
     assert.throws(() => validateDetails({ ...fields, [key]: value }));
 });
+test("HEIC photos pass validation by type or by name", () => {
+  validatePhoto({ type: "image/heic", size: 300 });
+  validatePhoto({ type: "image/heif", size: 300 });
+  validatePhoto({ name: "IMG_0001.HEIC", type: "", size: 300 });
+  assert.throws(() =>
+    validatePhoto({ name: "IMG_0001.HEIC", type: "", size: 13 * 1024 * 1024 }),
+  );
+});
 test("unsupported, empty and oversized files fail validation", () => {
   validatePhoto({ type: "image/jpeg", size: 300 });
   for (const f of [
-    { type: "image/heic", size: 300 },
+    { type: "", size: 300 },
     { type: "image/svg+xml", size: 300 },
     { type: "image/png", size: 0 },
     { type: "image/png", size: 13 * 1024 * 1024 },
