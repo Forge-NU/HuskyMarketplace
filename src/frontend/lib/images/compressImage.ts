@@ -1,4 +1,5 @@
 import imageCompression from "browser-image-compression";
+import { convertHeicToJpeg, isHeicFile } from "./heic.ts";
 
 export type CompressOptions = {
   maxWidthOrHeight?: number;
@@ -17,17 +18,6 @@ const DEFAULT_OPTIONS: Required<CompressOptions> = {
   useWebWorker: true,
 };
 
-function isHeic(file: File): boolean {
-  const name = file.name.toLowerCase();
-
-  return (
-    file.type === "image/heic" ||
-    file.type === "image/heif" ||
-    name.endsWith(".heic") ||
-    name.endsWith(".heif")
-  );
-}
-
 // Changes the file extension on the file name after compression since the library call doesn't change it.
 function fileExtensionChanger(file: File): File {
   const dotIndex = file.name.lastIndexOf(".");
@@ -45,12 +35,14 @@ function fileExtensionChanger(file: File): File {
  * If called with no options, shrinks image so longest side is at most 1600px, converts it to WebP,
  * and tries to compress to 500KB.
  *
- * @param file The image to compress (usually JPEG, PNG, or WebP)
+ * HEIC/HEIF photos (common from iPhones) are converted to JPEG first, since
+ * most browsers can't decode them.
+ *
+ * @param file The image to compress (JPEG, PNG, WebP, or HEIC/HEIF)
  * @param options Overrides for the defaults. Only pass what you want to change,
  *  e.g. `{ maxSizeMB: 0.2 }` for smaller profile pictures.
  * @returns compressed image. WebP by default.
- * @throws If the file is HEIC because conversion is not supported yet, and browsers other than
- *  Safari can't decode it.
+ * @throws If a HEIC photo can't be converted.
  * @throws If file is not an image type.
  * @throws If the library fails to process the image.
  */
@@ -58,14 +50,12 @@ export async function compressImage(
   file: File,
   options?: CompressOptions,
 ): Promise<File> {
-  if (isHeic(file)) {
-    throw new Error(
-      "HEIC photos aren't supported yet. Please choose a JPEG, PNG, or WebP image.",
-    );
+  if (isHeicFile(file)) {
+    file = await convertHeicToJpeg(file);
   }
 
   if (!file.type.startsWith("image/")) {
-    throw new Error("Please choose an image file (JPEG, PNG, or WebP).");
+    throw new Error("Please choose an image file (JPEG, PNG, WebP, or HEIC).");
   }
 
   const mergedOptions = { ...DEFAULT_OPTIONS, ...options };
