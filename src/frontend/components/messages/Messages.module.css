@@ -1,0 +1,35 @@
+.time {
+  display: block;
+  font-size: 0.7rem;
+  margin-top: 0.35rem;
+}
+.bubble {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.bubble p {
+  margin: 0;
+}
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+
+.textButton {
+  display: block;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  font: inherit;
+  font-size: 0.75rem;
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+.report {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+}
