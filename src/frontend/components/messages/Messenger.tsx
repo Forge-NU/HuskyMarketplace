@@ -289,14 +289,14 @@ export default function Messenger() {
     }
   }
   const filtered = threads.filter((t) =>
-    `${t.contact} ${t.listing?.title ?? ""}`
+    `${t.contact} ${t.listing?.title ?? t.moving?.title ?? ""}`
       .toLowerCase()
       .includes(query.toLowerCase()),
   );
   const canSend =
-    !!listing &&
-    listing.status === "approved" &&
-    listing.is_available &&
+    !current?.moderation_stopped &&
+    (current?.can_message ??
+      (!!listing && listing.status === "approved" && listing.is_available)) &&
     current?.buyer_id &&
     current.seller_id &&
     !current.buyer_blocked &&
@@ -348,11 +348,12 @@ export default function Messenger() {
   }
   return (
     <UIShell live>
-      <main className={styles.content}>
+      <main tabIndex={-1} id="main-content" className={styles.content}>
         <header className={styles.contentHead}>
           <p className={styles.eyebrow}>CAMPUS CONVERSATIONS</p>
           <h1>Messages.</h1>
           <p>Keep pickup plans in one place.</p>
+          <Link href="/messages/reports">Your message reports</Link>
         </header>
         {error && (
           <p className={styles.notice} role="alert">
@@ -404,7 +405,11 @@ export default function Messenger() {
                         <span className={styles.unreadBadge}>Unread</span>
                       )}
                     </strong>
-                    <span>{t.listing?.title ?? "Listing unavailable"}</span>
+                    <span>
+                      {t.listing?.title ??
+                        t.moving?.title ??
+                        "Post unavailable"}
+                    </span>
                     <span>
                       {t.last_message?.content ?? "Start a conversation"}
                     </span>
@@ -461,6 +466,17 @@ export default function Messenger() {
                           <p>{listing.description}</p>
                         </div>
                         <span className={styles.listingChip}>View item</span>
+                      </Link>
+                    ) : current.moving ? (
+                      <Link
+                        className={styles.conversationListing}
+                        href={`/moving?post=${current.moving.id}`}
+                      >
+                        <div>
+                          <strong>{current.moving.title}</strong>
+                          <p>{current.moving.description}</p>
+                        </div>
+                        <span>View moving post</span>
                       </Link>
                     ) : (
                       <p className={styles.hint}>
@@ -541,12 +557,17 @@ export default function Messenger() {
                         onChange={(e) => setReason(e.target.value)}
                       />
                       <button
+                        className={styles.primaryButton}
                         disabled={actionBusy || !reason.trim()}
                         type="submit"
                       >
                         Save report
                       </button>
-                      <button type="button" onClick={() => setReportId("")}>
+                      <button
+                        className={styles.secondaryButton}
+                        type="button"
+                        onClick={() => setReportId("")}
+                      >
                         Cancel
                       </button>
                     </form>
@@ -557,6 +578,12 @@ export default function Messenger() {
                       <button onClick={() => setRetry((n) => n + 1)}>
                         Retry messages
                       </button>
+                    </p>
+                  )}
+                  {current.moderation_stopped && (
+                    <p role="status" className={styles.notice}>
+                      New messages were stopped by moderation. Your conversation
+                      history is still here.
                     </p>
                   )}
                   {!canSend && (

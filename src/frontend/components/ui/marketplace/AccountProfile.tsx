@@ -181,7 +181,11 @@ export default function AccountProfile({ setup = false }: { setup?: boolean }) {
   }
   return (
     <UIShell live>
-      <main className={`${styles.content} ${styles.profileContent}`}>
+      <main
+        tabIndex={-1}
+        id="main-content"
+        className={`${styles.content} ${styles.profileContent}`}
+      >
         <div className={styles.setupLayout}>
           <header className={styles.setupIntro}>
             <p className={styles.eyebrow}>
@@ -193,6 +197,17 @@ export default function AccountProfile({ setup = false }: { setup?: boolean }) {
             </p>
             {!setup && (
               <div className={styles.formActions}>
+                {profile && (
+                  <Link
+                    className={styles.secondaryButton}
+                    href={`/seller/${profile.userId}`}
+                  >
+                    View public profile
+                  </Link>
+                )}
+                <Link className={styles.secondaryButton} href="/reports">
+                  My reports
+                </Link>
                 <Link className={styles.secondaryButton} href="/my-listings">
                   My listings
                 </Link>

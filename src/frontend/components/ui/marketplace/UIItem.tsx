@@ -27,7 +27,7 @@ export default function UIItem({ id }: { id: string }) {
   if (!item)
     return (
       <UIShell>
-        <main className={styles.content}>
+        <main tabIndex={-1} id="main-content" className={styles.content}>
           <h1>Listing not found.</h1>
           <Link href="/browse">Browse listings →</Link>
         </main>
@@ -45,7 +45,7 @@ export default function UIItem({ id }: { id: string }) {
   }
   return (
     <UIShell>
-      <main className={styles.content}>
+      <main tabIndex={-1} id="main-content" className={styles.content}>
         <p className={styles.hint}>
           <Link href="/browse">Shop</Link> / {item.category} / {item.title}
         </p>
@@ -134,7 +134,9 @@ export default function UIItem({ id }: { id: string }) {
               </div>
             </div>
             {seller && (
-              <Link href={`/seller/${seller.id}`}>View seller profile →</Link>
+              <Link href={`/demo/seller/${seller.id}`}>
+                View seller profile →
+              </Link>
             )}
             <p className={styles.notice}>
               This is a sample listing. Messaging and offers are browser-local

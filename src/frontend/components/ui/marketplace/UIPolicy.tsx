@@ -5,7 +5,7 @@ import styles from "./UI.module.css";
 export default function UIPolicy({ which }: { which: "terms" | "privacy" }) {
   return (
     <UIShell>
-      <main className={styles.content}>
+      <main tabIndex={-1} id="main-content" className={styles.content}>
         <div className={styles.policy}>
           <p className={styles.eyebrow}>HUSKY MARKETPLACE / POLICIES</p>
           <p className={styles.policyWarning}>

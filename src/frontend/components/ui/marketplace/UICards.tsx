@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   type DemoListing,
@@ -11,20 +11,25 @@ import {
 } from "@/lib/ui/demo-data";
 import styles from "./UI.module.css";
 
+function subscribe(onChange: () => void) {
+  window.addEventListener("husky-demo-update", onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener("husky-demo-update", onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+function savedSnapshot() {
+  return JSON.stringify(getSaved());
+}
 export default function UICards({ items }: { items: DemoListing[] }) {
-  const [saved, setSaved] = useState<string[]>([]);
-  useEffect(() => {
-    setSaved(getSaved());
-    const cb = () => setSaved(getSaved());
-    window.addEventListener("husky-demo-update", cb);
-    return () => window.removeEventListener("husky-demo-update", cb);
-  }, []);
+  const snapshot = useSyncExternalStore(subscribe, savedSnapshot, () => "[]");
+  const saved: string[] = JSON.parse(snapshot);
   function toggle(id: number) {
-    const s = new Set(saved);
+    const s = new Set(getSaved());
     if (s.has(String(id))) s.delete(String(id));
     else s.add(String(id));
     const next = [...s];
-    setSaved(next);
     setStored(KEYS.saved, next);
   }
   if (!items.length)
