@@ -1,0 +1,164 @@
+[
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000001",
+    "seller": "alex_rivera",
+    "title": "L-shaped desk with storage shelves",
+    "description": "Corner desk with plenty of room for a laptop and a monitor, plus a couple of built-in shelves for books and storage.",
+    "price": 60,
+    "category": "Desks & Chairs",
+    "condition": "Good",
+    "location": "West Village",
+    "photos": ["Desk.webp"]
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000002",
+    "seller": "alex_rivera",
+    "title": "5-drawer storage tower",
+    "description": "Tall, narrow stand with five drawers. Fits in a closet or a corner and holds a lot.",
+    "price": 35,
+    "category": "Furniture",
+    "condition": "Good",
+    "location": "West Village",
+    "photos": ["Drawer.webp"]
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000003",
+    "seller": "alex_rivera",
+    "title": "Mini fridge",
+    "description": "Compact fridge that fits under a desk. Keeps drinks cold, cleaned out and ready.",
+    "price": 60,
+    "category": "Electronics",
+    "condition": "Good",
+    "location": "West Village",
+    "photos": ["Mini Fridge.webp"]
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000004",
+    "seller": "alex_rivera",
+    "title": "Standing floor lamp",
+    "description": "Tall floor lamp that lights up the whole room. Works perfectly.",
+    "price": 15,
+    "category": "Furniture",
+    "condition": "Like new",
+    "location": "West Village",
+    "photos": ["Lamp.webp"]
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000005",
+    "seller": "alex_rivera",
+    "title": "Refrigerator",
+    "description": "Larger fridge with a freezer section, good for an apartment. Need help moving it, very heavy.",
+    "price": 120,
+    "category": "Electronics",
+    "condition": "Good",
+    "location": "Fenway",
+    "photos": ["Fridge 1.webp", "Fridge 2.webp"]
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000006",
+    "seller": "lucy_chen",
+    "title": "Coffee table",
+    "description": "Solid coffee table, great for a common room or apartment. It's heavy.",
+    "price": 30,
+    "category": "Furniture",
+    "condition": "Excellent",
+    "location": "Fenway",
+    "photos": ["Coffee Table.webp"]
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000007",
+    "seller": "marcus_lee",
+    "title": "Nightstand with drawer",
+    "description": "Bedside table with a drawer and an open shelf. Fits right next to a twin XL bed. Moving out after graduation, so it needs a new home.",
+    "price": 25,
+    "category": "Furniture",
+    "condition": "Like new",
+    "location": "LightView",
+    "photos": ["Nightstand 1.webp", "Nightstand 2.webp", "Nightstand 3.webp"],
+    "savedBy": ["alex_rivera"]
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000008",
+    "seller": "lucy_chen",
+    "title": "Wall-mounted mirror",
+    "description": "Decent-sized vertical mirror that mounts on the wall. Free to a good home, just come grab it before move-out!",
+    "price": 0,
+    "category": "Furniture",
+    "condition": "Good",
+    "location": "Curry Student Center",
+    "photos": ["Mirror.webp"]
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000009",
+    "seller": "lucy_chen",
+    "title": "Charging station",
+    "description": "Charges a phone, watch, and earbuds at once. Keeps the desk tidy.",
+    "price": 18,
+    "category": "Electronics",
+    "condition": "Like new",
+    "location": "Curry Student Center",
+    "photos": [
+      "Charging Station 1.webp",
+      "Charging Station 2.webp",
+      "Charging Station 3.webp"
+    ]
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000010",
+    "seller": "marcus_lee",
+    "title": "Bed blanket",
+    "description": "Warm, soft blanket. Washed and folded, ready for winter.",
+    "price": 15,
+    "category": "Other",
+    "condition": "Excellent",
+    "location": "LightView",
+    "photos": ["Bedsheet 1.webp", "Bedsheet 2.webp"]
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000011",
+    "seller": "marcus_lee",
+    "title": "Standing desk",
+    "description": "Height-adjustable desk, switch between sitting and standing. Great for long study sessions.",
+    "price": 90,
+    "category": "Desks & Chairs",
+    "condition": "Excellent",
+    "location": "LightView",
+    "photos": ["Standing Desk.webp"]
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000012",
+    "seller": "lucy_chen",
+    "title": "Leather office chair",
+    "description": "Comfortable leather chair with adjustable height and good back support. Upgrading to a new chair, so this one needs to go.",
+    "price": 50,
+    "category": "Desks & Chairs",
+    "condition": "Good",
+    "location": "Fenway",
+    "photos": ["Office Chair.webp"],
+    "savedBy": ["alex_rivera"]
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000013",
+    "seller": "marcus_lee",
+    "title": "27\" 1440p 144Hz monitor",
+    "description": "27-inch QHD gaming monitor with a 144Hz refresh rate. Clean screen, no dead pixels. Comes with the power cable and a DisplayPort cable.",
+    "price": 150,
+    "category": "Electronics",
+    "condition": "Good",
+    "location": "LightView",
+    "photos": ["Monitor 1.webp", "Monitor 2.webp"],
+    "sold": true
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000014",
+    "seller": "marcus_lee",
+    "title": "Flat-screen TV",
+    "description": "Works great for movies and gaming. Remote included.",
+    "price": 85,
+    "category": "Electronics",
+    "condition": "Good",
+    "location": "Ruggles",
+    "photos": ["TV.webp"],
+    "savedBy": ["alex_rivera"]
+  }
+]
