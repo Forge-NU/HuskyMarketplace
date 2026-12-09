@@ -1,0 +1,29 @@
+[
+  {
+    "emailTag": "showcase1",
+    "username": "alex_rivera",
+    "displayName": "Alex Rivera",
+    "campus": "Boston",
+    "schoolYear": "Third year",
+    "area": "West Village",
+    "bio": "Selling things I won't need after co-op. Down to meet near Snell."
+  },
+  {
+    "emailTag": "showcase2",
+    "username": "lucy_chen",
+    "displayName": "Lucy Chen",
+    "campus": "Boston",
+    "schoolYear": "Second year",
+    "area": "Fenway",
+    "bio": "Textbooks and dorm stuff. Usually around Curry Student Center."
+  },
+  {
+    "emailTag": "showcase3",
+    "username": "marcus_lee",
+    "displayName": "Marcus Lee",
+    "campus": "Boston",
+    "schoolYear": "Fourth year",
+    "area": "LightView",
+    "bio": "Graduating in May, so everything gotta go."
+  }
+]
