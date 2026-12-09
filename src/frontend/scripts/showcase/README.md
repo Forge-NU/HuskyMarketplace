@@ -46,6 +46,7 @@ In Git Bash on Windows, use `node.exe` instead of `node` if you see
 4. Generate the SQL, read it, then run it in the production SQL Editor.
 5. If moderation has replaced the auto-approver, the listings wait for the moderation
    worker. Once they're approved, run the SQL again to mark the sold listing.
+6. Log in as a moderator (not a demo account) and approve the moving posts on `/moderation/moving`.
 6. On each Showcase laptops, log in to the demo accounts with "Keep me signed in". The
    device code goes to the demo email's inbox.
 

@@ -1,5 +1,5 @@
-// Prints the SQL that seeds Showcase profiles, listings, photo rows, and saves
-// (#51) from accounts.json and listings.json. Run it after create-accounts.mjs
+// Prints the SQL that seeds Showcase profiles, listings, photo rows, saves, and
+// moving posts (#51) from accounts.json, listings.json, and moving.json. Run it after create-accounts.mjs
 // and upload-photos.mjs. Table data is seeded as SQL (run as postgres) because
 // service_role has no table grants yet (#38).
 //
@@ -12,6 +12,7 @@ const read = (file) =>
   JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
 const accounts = read("./accounts.json");
 const listings = read("./listings.json");
+const moving = read("./moving.json");
 
 const q = (value) => `'${String(value).replaceAll("'", "''")}'`;
 const list = (values) => values.map(q).join(", ");
@@ -63,10 +64,7 @@ for (const l of listings)
     "ON CONFLICT (id) DO NOTHING;",
   );
 
-sql.push(
-  "",
-  "-- 3. Photo rows, matching the paths upload-photos.mjs used.",
-);
+sql.push("", "-- 3. Photo rows, matching the paths upload-photos.mjs used.");
 for (const l of listings)
   l.photos.forEach((_, index) =>
     sql.push(
@@ -116,15 +114,47 @@ for (const l of listings)
       "ON CONFLICT (user_id, listing_id) DO NOTHING;",
     );
 
+const dateIn = (days) =>
+  days === null
+    ? "NULL"
+    : `DATE ${q(new Date(Date.now() + days * 86400000).toISOString().slice(0, 10))}`;
+const movingIds = moving.map((m) => m.id);
+
+sql.push(
+  "",
+  "-- 8. Moving posts. A trigger requires a signed-in owner for every change, so",
+  "--    the SQL acts as each demo owner. A moderator",
+  "--    approves them afterwards on /moderation/moving.",
+);
+for (const owner of [...new Set(moving.map((m) => m.owner))]) {
+  const posts = moving.filter((m) => m.owner === owner);
+  sql.push(
+    `SELECT set_config('request.jwt.claims', json_build_object('sub', ${sellerId(owner)})::text, true);`,
+  );
+  for (const m of posts)
+    sql.push(
+      "INSERT INTO public.moving_posts (id, owner_id, kind, title, description, category, area, rate, rate_type, scheduled_date, availability)",
+      `SELECT ${q(m.id)}, ${sellerId(owner)}, ${q(m.kind)}, ${q(m.title)}, ${q(m.description)}, ${q(m.category)}, ${q(m.area)},`,
+      `  ${m.rate}, ${q(m.rateType)}, ${dateIn(m.scheduledInDays)}, ${q(m.availability)}`,
+      "ON CONFLICT (id) DO NOTHING;",
+    );
+  sql.push(
+    "UPDATE public.moving_posts SET moderation_state = 'pending'",
+    `WHERE id IN (${list(posts.map((m) => m.id))}) AND moderation_state = 'draft';`,
+  );
+}
+
 sql.push(
   "",
   "COMMIT;",
   "",
-  "-- 8. Summary.",
+  "-- 9. Summary.",
   "SELECT status, count(*) AS listings FROM public.listings",
   `WHERE id IN (${list(listingIds)}) GROUP BY status ORDER BY status;`,
   `SELECT count(*) AS photo_rows FROM public.listing_photos WHERE listing_id IN (${list(listingIds)});`,
   `SELECT count(*) AS saves FROM public.saved_items WHERE listing_id IN (${list(listingIds)});`,
+  "SELECT moderation_state, count(*) AS moving_posts FROM public.moving_posts",
+  `WHERE id IN (${list(movingIds)}) GROUP BY moderation_state ORDER BY moderation_state;`,
 );
 
 console.log(sql.join("\n"));
