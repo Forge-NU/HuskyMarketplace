@@ -2,29 +2,9 @@
 // Run from src/frontend:
 //   node --env-file=scripts/showcase/.env.showcase.local scripts/showcase/create-accounts.mjs
 import { readFileSync } from "node:fs";
-import { createClient } from "@supabase/supabase-js";
+import { env, adminClient } from "./showcase-env.mjs";
 
-function env(name) {
-  const value = process.env[name];
-  if (!value)
-    throw new Error(
-      `Missing ${name}. Copy showcase.env.example to .env.showcase.local and fill it in.`,
-    );
-  return value;
-}
-
-const url = env("SHOWCASE_SUPABASE_URL");
-const local = ["127.0.0.1", "localhost"].includes(new URL(url).hostname);
-if (!local && !process.argv.includes("--production")) {
-  console.error(
-    `Refusing to run against ${url}. Add --production if that is intended.`,
-  );
-  process.exit(1);
-}
-
-const supabase = createClient(url, env("SHOWCASE_SERVICE_ROLE_KEY"), {
-  auth: { autoRefreshToken: false, persistSession: false },
-});
+const supabase = adminClient();
 const localPart = env("SHOWCASE_EMAIL_LOCAL_PART");
 const password = env("SHOWCASE_PASSWORD");
 const accounts = JSON.parse(
@@ -44,7 +24,6 @@ async function findUserByEmail(email) {
   }
 }
 
-console.log(`Target: ${url} ${local ? "(local)" : "(PRODUCTION)"}`);
 for (const account of accounts) {
   const email =
     `${localPart}+${account.emailTag}@northeastern.edu`.toLowerCase();
