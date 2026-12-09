@@ -30,7 +30,8 @@
     "category": "Electronics",
     "condition": "Good",
     "location": "West Village",
-    "photos": ["Mini Fridge.webp"]
+    "photos": ["Mini Fridge.webp"],
+    "savedBy": ["marcus_lee"]
   },
   {
     "id": "5ee0d000-0000-4000-8000-000000000004",
@@ -41,7 +42,8 @@
     "category": "Furniture",
     "condition": "Like new",
     "location": "West Village",
-    "photos": ["Lamp.webp"]
+    "photos": ["Lamp.webp"],
+    "savedBy": ["lucy_chen"]
   },
   {
     "id": "5ee0d000-0000-4000-8000-000000000005",
@@ -123,7 +125,8 @@
     "category": "Desks & Chairs",
     "condition": "Excellent",
     "location": "LightView",
-    "photos": ["Standing Desk.webp"]
+    "photos": ["Standing Desk.webp"],
+    "savedBy": ["lucy_chen"]
   },
   {
     "id": "5ee0d000-0000-4000-8000-000000000012",
