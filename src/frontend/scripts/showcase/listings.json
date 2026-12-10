@@ -12,13 +12,13 @@
   },
   {
     "id": "5ee0d000-0000-4000-8000-000000000002",
-    "seller": "alex_rivera",
+    "seller": "jordan_lee",
     "title": "5-drawer storage tower",
     "description": "Tall, narrow stand with five drawers. Fits in a closet or a corner and holds a lot.",
     "price": 35,
     "category": "Furniture",
     "condition": "Good",
-    "location": "West Village",
+    "location": "East Village",
     "photos": ["Drawer.webp"]
   },
   {
@@ -35,13 +35,13 @@
   },
   {
     "id": "5ee0d000-0000-4000-8000-000000000004",
-    "seller": "alex_rivera",
+    "seller": "jordan_lee",
     "title": "Standing floor lamp",
     "description": "Tall floor lamp that lights up the whole room. Works perfectly.",
     "price": 15,
     "category": "Furniture",
     "condition": "Like new",
-    "location": "West Village",
+    "location": "East Village",
     "photos": ["Lamp.webp"],
     "savedBy": ["lucy_chen"]
   },
@@ -58,13 +58,13 @@
   },
   {
     "id": "5ee0d000-0000-4000-8000-000000000006",
-    "seller": "lucy_chen",
+    "seller": "taylor_kim",
     "title": "Coffee table",
     "description": "Solid coffee table, great for a common room or apartment. It's heavy.",
     "price": 30,
     "category": "Furniture",
     "condition": "Excellent",
-    "location": "Fenway",
+    "location": "Ruggles",
     "photos": ["Coffee Table.webp"]
   },
   {
@@ -81,13 +81,13 @@
   },
   {
     "id": "5ee0d000-0000-4000-8000-000000000008",
-    "seller": "lucy_chen",
+    "seller": "taylor_kim",
     "title": "Wall-mounted mirror",
     "description": "Decent-sized vertical mirror that mounts on the wall. Free to a good home, just come grab it before move-out!",
     "price": 0,
     "category": "Furniture",
     "condition": "Good",
-    "location": "Curry Student Center",
+    "location": "Ruggles",
     "photos": ["Mirror.webp"]
   },
   {
@@ -118,13 +118,13 @@
   },
   {
     "id": "5ee0d000-0000-4000-8000-000000000011",
-    "seller": "marcus_lee",
+    "seller": "sam_patel",
     "title": "Standing desk",
     "description": "Height-adjustable desk, switch between sitting and standing. Great for long study sessions.",
     "price": 90,
     "category": "Desks & Chairs",
     "condition": "Excellent",
-    "location": "LightView",
+    "location": "Fenway",
     "photos": ["Standing Desk.webp"],
     "savedBy": ["lucy_chen"]
   },
@@ -154,14 +154,25 @@
   },
   {
     "id": "5ee0d000-0000-4000-8000-000000000014",
-    "seller": "marcus_lee",
+    "seller": "sam_patel",
     "title": "Flat-screen TV",
     "description": "Works great for movies and gaming. Remote included.",
     "price": 85,
     "category": "Electronics",
     "condition": "Good",
-    "location": "Ruggles",
+    "location": "Fenway",
     "photos": ["TV.webp"],
     "savedBy": ["alex_rivera"]
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000015",
+    "seller": "sam_patel",
+    "title": "Calculus 1 & 2 tutoring",
+    "description": "Math major offering help with limits, derivatives, integrals, and series. $25 per hour, in person at Snell or online. Happy to go over practice exams.",
+    "price": 25,
+    "category": "Math Tutoring",
+    "condition": "New",
+    "location": "Snell Library",
+    "photos": ["Math Tutoring.webp"]
   }
 ]

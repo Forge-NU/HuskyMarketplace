@@ -25,5 +25,32 @@
     "schoolYear": "Fourth year",
     "area": "LightView",
     "bio": "Graduating in May, so everything gotta go."
+  },
+  {
+    "emailTag": "showcase4",
+    "username": "jordan_lee",
+    "displayName": "Jordan Lee",
+    "campus": "Boston",
+    "schoolYear": "Third year",
+    "area": "East Village",
+    "bio": "Moving into an apartment next semester, so I'm clearing out my dorm."
+  },
+  {
+    "emailTag": "showcase5",
+    "username": "taylor_kim",
+    "displayName": "Taylor Kim",
+    "campus": "Boston",
+    "schoolYear": "Second year",
+    "area": "Ruggles",
+    "bio": "Selling what I don't have room for. Easy to meet near Ruggles station."
+  },
+  {
+    "emailTag": "showcase6",
+    "username": "sam_patel",
+    "displayName": "Sam Patel",
+    "campus": "Boston",
+    "schoolYear": "Fourth year",
+    "area": "Fenway",
+    "bio": "Math major who tutors on the side. Selling a few things before graduation."
   }
 ]
