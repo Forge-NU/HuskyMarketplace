@@ -3,6 +3,9 @@
 Scripts that create demo accounts and listings for Showcase tabling, and remove
 them afterwards.
 
+The first three accounts in `accounts.json` are for logging in at the table. The
+others are background sellers that only own listings and moving posts.
+
 Table data is seeded as SQL, run as `postgres` in the SQL Editor, because
 `service_role` doesn't have table grants yet (#38). Accounts and photos use the
 admin API, which doesn't need table grants.
@@ -38,6 +41,9 @@ In Git Bash on Windows, use `node.exe` instead of `node` if you see
 "stdout is not a tty".
 
 ## Run on production
+
+Before seeding, run `remove-old-mock-data.sql` once in the production SQL Editor to
+remove the old mock listings and accounts. Run its preview `SELECT` on its own first.
 
 1. Create `.env.showcase.production.local` with the production URL and the
    production service role key (Supabase dashboard, Project Settings, API keys).
