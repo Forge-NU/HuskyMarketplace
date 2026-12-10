@@ -48,12 +48,12 @@ remove the old mock listings and accounts. Run its preview `SELECT` on its own f
 1. Create `.env.showcase.production.local` with the production URL and the
    production service role key (Supabase dashboard, Project Settings, API keys).
 2. Create one account first and confirm its email reaches your inbox (plus addressing).
-3. Run the account and photo scripts with `--production`, for example:
+3. Run the account and photo scripts with `--production`.
 4. Generate the SQL, read it, then run it in the production SQL Editor.
 5. If moderation has replaced the auto-approver, the listings wait for the moderation
    worker. Once they're approved, run the SQL again to mark the sold listing.
 6. Log in as a moderator (not a demo account) and approve the moving posts on `/moderation/moving`.
-6. On each Showcase laptops, log in to the demo accounts with "Keep me signed in". The
+7. On each Showcase laptops, log in to the demo accounts with "Keep me signed in". The
    device code goes to the demo email's inbox.
 
 ## Clean up after Showcase
