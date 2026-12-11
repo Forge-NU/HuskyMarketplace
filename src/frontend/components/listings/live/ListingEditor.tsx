@@ -294,8 +294,8 @@ export default function ListingEditor({ editId }: { editId?: string }) {
               >
                 <h2>Photos &amp; details</h2>
                 <p className={styles.hint}>
-                  Up to five JPEG, PNG, or WebP photos, 12 MB each. Photos are
-                  compressed before upload. HEIC support is pending.
+                  Up to five JPEG, PNG, WebP, or HEIC photos, 12 MB each. Photos
+                  are compressed before upload.
                 </p>
                 <label className={styles.inputLabel} htmlFor="photos">
                   Photos *
@@ -303,7 +303,7 @@ export default function ListingEditor({ editId }: { editId?: string }) {
                 <input
                   id="photos"
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
                   multiple
                   onChange={choosePhotos}
                   disabled={existingCount + photos.length >= 5}

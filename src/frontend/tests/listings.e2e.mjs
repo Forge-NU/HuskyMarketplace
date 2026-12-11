@@ -164,7 +164,7 @@ try {
     buffer: Buffer.from("<svg/>"),
   });
   await expect(main.getByRole("alert")).toContainText(
-    "Choose JPEG, PNG, or WebP",
+    "Choose JPEG, PNG, WebP, or HEIC",
   );
   passed("unsupported photos are rejected");
   await p.locator("#photos").setInputFiles(Array(6).fill(image));
