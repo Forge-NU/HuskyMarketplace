@@ -1,0 +1,67 @@
+[
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000101",
+    "owner": "marcus_lee",
+    "kind": "request",
+    "title": "Need help moving a couch out of LightView",
+    "description": "Looking for one or two people to help carry a couch down to a car. Should take under an hour, elevator available.",
+    "category": "Carrying & loading",
+    "area": "LightView",
+    "rate": 40,
+    "rateType": "total",
+    "scheduledInDays": 10,
+    "availability": ""
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000102",
+    "owner": "jordan_lee",
+    "kind": "offer",
+    "title": "Furniture assembly, I have my own tools",
+    "description": "I can put together desks, shelves, and bed frames. Bring the instructions and I'll handle the rest.",
+    "category": "Furniture assembly",
+    "area": "East Village",
+    "rate": 15,
+    "rateType": "hour",
+    "scheduledInDays": null,
+    "availability": "Weekday evenings"
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000103",
+    "owner": "taylor_kim",
+    "kind": "offer",
+    "title": "Carrying and loading help on weekends",
+    "description": "Happy to help carry boxes and furniture during move-out. I can do stairs and heavy items.",
+    "category": "Carrying & loading",
+    "area": "Ruggles",
+    "rate": 20,
+    "rateType": "hour",
+    "scheduledInDays": null,
+    "availability": "Saturdays and Sundays"
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000104",
+    "owner": "alex_rivera",
+    "kind": "request",
+    "title": "Ride needed for an IKEA pickup",
+    "description": "Need someone with a car to drive to IKEA Stoughton and back with a few flat-pack boxes. I'll cover the trip.",
+    "category": "Pickup & delivery",
+    "area": "West Village",
+    "rate": 30,
+    "rateType": "total",
+    "scheduledInDays": 7,
+    "availability": ""
+  },
+  {
+    "id": "5ee0d000-0000-4000-8000-000000000105",
+    "owner": "lucy_chen",
+    "kind": "offer",
+    "title": "Free packing help before move-out",
+    "description": "I'm good at packing efficiently and have extra boxes and tape. Free, just want to help people get ready.",
+    "category": "Packing & organizing",
+    "area": "Fenway",
+    "rate": 0,
+    "rateType": "free",
+    "scheduledInDays": null,
+    "availability": "Most afternoons"
+  }
+]
