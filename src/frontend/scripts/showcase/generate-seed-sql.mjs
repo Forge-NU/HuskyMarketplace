@@ -33,7 +33,7 @@ sql.push(
   "SELECT p.username, p.user_id",
   "FROM public.profiles p",
   "JOIN auth.users u ON u.id = p.user_id",
-  "WHERE u.raw_user_meta_data ->> 'showcase' = 'true';",
+  "WHERE u.raw_app_meta_data ->> 'showcase' = 'true';",
   "",
   "-- Stop before writing anything if an account or category is missing.",
   "DO $check$",

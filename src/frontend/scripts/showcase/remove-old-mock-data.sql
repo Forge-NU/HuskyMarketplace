@@ -1,6 +1,9 @@
 -- Removes the old mock listings and their mock accounts so the
 -- Showcase only shows current demo data.
 -- Run once in the production SQL Editor. Safe to re-run: does nothing once removed.
+
+-- Already run on production on 12/9/2026. Kept as a
+-- record of what was removed. Do not re-run: those accounts no longer exist.
 BEGIN;
 
 -- Preview: the accounts and listings that will be removed.

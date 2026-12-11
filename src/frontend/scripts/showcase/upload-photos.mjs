@@ -3,7 +3,7 @@
 //   node --env-file=scripts/showcase/.env.showcase.local scripts/showcase/upload-photos.mjs
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { env, adminClient, showcaseUsers } from "./showcase-env.mjs";
+import { env, adminClient, verifiedDemoAccounts } from "./showcase-env.mjs";
 
 const BUCKET = "listing-photos";
 const MAX_BYTES = 1024 * 1024;
@@ -13,7 +13,8 @@ const photosDir = env("SHOWCASE_PHOTOS_DIR");
 const listings = JSON.parse(
   readFileSync(new URL("./listings.json", import.meta.url), "utf8"),
 );
-const users = await showcaseUsers(supabase);
+const { verified } = await verifiedDemoAccounts(supabase);
+const users = new Map(verified.map((a) => [a.username, a.id]));
 
 for (const listing of listings) {
   if (!users.has(listing.seller))
