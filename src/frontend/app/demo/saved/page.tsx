@@ -16,7 +16,7 @@ export default function SavedPage() {
   }, []);
   return (
     <UIShell>
-      <main className={styles.content}>
+      <main tabIndex={-1} id="main-content" className={styles.content}>
         <header className={styles.contentHead}>
           <p className={styles.eyebrow}>YOUR SHORTLIST</p>
           <h1>Saved for later.</h1>

@@ -68,7 +68,10 @@ export default function UIShell({
     { href: "/", text: "Home" },
     { href: "/browse", text: "Shop" },
     { href: "/sell", text: "Sell" },
-    { href: "/moving", text: "Moving help" },
+    {
+      href: pathname.startsWith("/demo/") ? "/demo/moving" : "/moving",
+      text: "Moving help",
+    },
   ];
   return (
     <div className={styles.page}>
@@ -126,7 +129,7 @@ export default function UIShell({
             </Link>
             <Link
               className={styles.iconButton}
-              href="/messages"
+              href={live ? "/messages" : "/demo/messages"}
               aria-label="Messages"
             >
               <Icon name="chat" className={styles.messageNavIcon} />
@@ -157,9 +160,7 @@ export default function UIShell({
           </div>
         </div>
       </header>
-      <div id="main-content" tabIndex={-1}>
-        {children}
-      </div>
+      <div>{children}</div>
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <div>
@@ -168,14 +169,16 @@ export default function UIShell({
             </Link>
             <p>
               Independent student-led marketplace project. Not affiliated with
-              or endorsed by Northeastern University. Sample listings and
-              conversations are not real transactions.
+              or endorsed by Northeastern University. Demo pages use sample
+              listings and conversations.
             </p>
           </div>
           <nav aria-label="Footer navigation">
             <Link href="/browse">Shop</Link>
             <Link href="/sell">Sell</Link>
-            <Link href="/messages?tab=offers">Offers</Link>
+            <Link href={live ? "/offers" : "/demo/messages?tab=offers"}>
+              Offers
+            </Link>
             <Link href="/saved">Saved</Link>
             <Link href="/terms">Terms</Link>
             <Link href="/privacy">Privacy</Link>

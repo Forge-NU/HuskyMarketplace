@@ -1,3 +1,5 @@
+import { isHeicFile } from "../images/heic.ts";
+
 export const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const CONDITIONS = ["New", "Like new", "Excellent", "Good", "Fair"];
@@ -65,15 +67,19 @@ export function validateDetails(d: Details) {
     price: Number(d.price),
   };
 }
-export function validatePhoto(file: Pick<File, "size" | "type">) {
+// The name is optional, some browsers give HEIC files an empty type.
+export function validatePhoto(
+  file: Pick<File, "size" | "type"> & { name?: string },
+) {
   if (
-    !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+    !(
+      ["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      isHeicFile(file)
+    ) ||
     file.size <= 0 ||
     file.size > 12 * 1024 * 1024
   )
-    throw new Error(
-      "Choose JPEG, PNG, or WebP photos up to 12 MB each. HEIC is not supported yet.",
-    );
+    throw new Error("Choose JPEG, PNG, WebP, or HEIC photos up to 12 MB each.");
 }
 export function priceLabel(price: number | null) {
   return price === null

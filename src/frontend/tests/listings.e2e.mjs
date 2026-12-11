@@ -71,7 +71,10 @@ async function student() {
   assert.equal(device.data, true);
   const profile = await client
     .from("profiles")
-    .update({ username: `listing_${suffix}` })
+    .update({
+      username: `listing_${suffix}`,
+      display_name: "Local listing student",
+    })
     .eq("user_id", verified.data.user.id);
   assert.ifError(profile.error);
   return { client, user: verified.data.user, session: verified.data.session };
@@ -161,7 +164,7 @@ try {
     buffer: Buffer.from("<svg/>"),
   });
   await expect(main.getByRole("alert")).toContainText(
-    "Choose JPEG, PNG, or WebP",
+    "Choose JPEG, PNG, WebP, or HEIC",
   );
   passed("unsupported photos are rejected");
   await p.locator("#photos").setInputFiles(Array(6).fill(image));
@@ -218,7 +221,8 @@ try {
     main.getByRole("button", { name: "Remove", exact: true }),
   ).toHaveCount(1);
   await main.getByRole("button", { name: "Remove", exact: true }).click();
-  await expect(p.locator('img[alt^="Selected photo"]')).toHaveCount(2);
+  await expect(p.locator('img[alt^="Selected photo"]')).toHaveCount(0);
+  await expect(p.locator('img[alt^="Saved photo"]')).toHaveCount(2);
   await expect(submit).toBeDisabled();
   passed("a newly selected photo can be removed after saving");
   await p.reload();
@@ -428,6 +432,17 @@ try {
     main.getByRole("button", { name: "Yes, delete", exact: true }),
   ).toHaveCount(0);
   passed("canceling deletion keeps the listing");
+  let failCleanup = true;
+  await p.route(`${api}/storage/v1/object/listing-photos`, (route) => {
+    if (route.request().method() === "DELETE" && failCleanup) {
+      failCleanup = false;
+      return route.fulfill({
+        status: 503,
+        json: { message: "Injected file cleanup failure" },
+      });
+    }
+    return route.continue();
+  });
   let failDelete = true;
   await p.route(`${api}/rest/v1/rpc/delete_listing`, async (route) => {
     if (!failDelete) return route.continue();
@@ -447,6 +462,14 @@ try {
   assert.ok(
     (await owner.client.from("listings").select("id").eq("id", id).single())
       .data,
+  );
+  await main.getByRole("button", { name: "Yes, delete", exact: true }).click();
+  await expect(
+    main.getByRole("alert").filter({ hasText: "photo cleanup needs a retry" }),
+  ).toBeVisible();
+  assert.equal(
+    (await owner.client.from("listings").select("id").eq("id", id)).data.length,
+    0,
   );
   await main.getByRole("button", { name: "Yes, delete", exact: true }).click();
   await expect(main.getByRole("status")).toContainText("Listing deleted");

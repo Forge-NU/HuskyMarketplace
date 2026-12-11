@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import UIShell from "@/components/ui/marketplace/UIShell";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -9,6 +10,7 @@ import {
   loadListing,
   signedPhotos,
   deleteListing,
+  withdrawListing,
 } from "@/lib/listings/service";
 import {
   isApproved,
@@ -18,8 +20,10 @@ import {
 } from "@/lib/listings/model";
 import styles from "@/components/ui/marketplace/UI.module.css";
 import { useSaved } from "./useSaved";
+import ListingActions from "@/components/reports/ListingActions";
 import SaveButton, { SavedError } from "./SaveButton";
 export default function ListingDetail({ id }: { id: string }) {
+  const router = useRouter();
   const [item, setItem] = useState<Listing | null>(null),
     [images, setImages] = useState<string[]>([]),
     [owner, setOwner] = useState(false),
@@ -42,7 +46,7 @@ export default function ListingDetail({ id }: { id: string }) {
           record = await loadListing(client, id);
         if (!active) return;
         const own = record?.seller_id === user.id;
-        if (record && !own && !isApproved(record)) {
+        if (record && !own && !isApproved(record) && record.status !== "sold") {
           setItem(null);
           return;
         }
@@ -92,7 +96,7 @@ export default function ListingDetail({ id }: { id: string }) {
   }
   return (
     <UIShell live>
-      <main className={styles.content}>
+      <main tabIndex={-1} id="main-content" className={styles.content}>
         <Link href="/browse">Browse listings →</Link>
         {loading ? (
           <p role="status">Loading listing…</p>
@@ -171,6 +175,31 @@ export default function ListingDetail({ id }: { id: string }) {
                     {item.condition || "Condition not provided"} ·{" "}
                     {item.location || "Pickup area not provided"}
                   </p>
+                  {!owner &&
+                    isApproved(item) &&
+                    item.price !== null &&
+                    item.price > 0 && (
+                      <Link
+                        className={styles.secondaryButton}
+                        href={`/offers?item=${item.id}`}
+                      >
+                        Make an offer
+                      </Link>
+                    )}
+                  {!owner && isApproved(item) && (
+                    <Link
+                      className={styles.primaryButton}
+                      href={`/messages?item=${item.id}`}
+                    >
+                      Message seller
+                    </Link>
+                  )}
+                  <p>
+                    <Link href={`/seller/${item.seller_id}`}>
+                      View seller profile →
+                    </Link>
+                  </p>
+                  <ListingActions item={item} owner={owner} onChange={reload} />
                   {owner && (
                     <>
                       <p className={styles.notice}>
@@ -188,6 +217,35 @@ export default function ListingDetail({ id }: { id: string }) {
                           >
                             Edit draft / submit
                           </Link>
+                        )}
+                        {isApproved(item) && (
+                          <button
+                            className={styles.secondaryButton}
+                            disabled={busy}
+                            onClick={async () => {
+                              if (
+                                lock.current ||
+                                !window.confirm(
+                                  "Take this listing out of Browse to edit its details or photos? It will need review again.",
+                                )
+                              )
+                                return;
+                              lock.current = true;
+                              setBusy(true);
+                              setError("");
+                              try {
+                                await withdrawListing(createClient(), id);
+                                router.push(`/sell?edit=${id}`);
+                              } catch (e) {
+                                setError(message(e));
+                              } finally {
+                                lock.current = false;
+                                setBusy(false);
+                              }
+                            }}
+                          >
+                            Withdraw to edit
+                          </button>
                         )}
                         <Link href="/my-listings">My listings</Link>
                         {item.status !== "blocked" && (

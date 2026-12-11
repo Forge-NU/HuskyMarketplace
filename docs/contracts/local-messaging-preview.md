@@ -1,6 +1,6 @@
 # Messaging preview behavior
 
-This changes only the browser-local prototype. Messages are not sent to other students, and the paused messaging backend and offers are untouched.
+This describes `/demo/messages`, the browser-local prototype. Demo messages and offers are not sent to other students. The separate Supabase integration at `/messages` is described in [Listing messages](messages.md).
 
 - New messages move the conversation to the top. `updatedAt` is persisted with the demo thread so this order survives refresh. Demo threads without timestamps keep their existing order.
 - Opening a thread clears its local unread flag and records `lastReadAt`. Badges and “Read on this device” refer to the viewer’s own browser state. Recipient read receipts need the messaging backend.

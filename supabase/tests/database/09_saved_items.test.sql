@@ -43,7 +43,7 @@ SET LOCAL ROLE authenticated;
 SELECT lives_ok($$DELETE FROM public.saved_items WHERE user_id = 'a5555555-5555-4555-8555-555555555555'$$, 'A can remove their save');
 SELECT is((SELECT count(*) FROM public.saved_items), 0::bigint, 'A no longer sees the removed save');
 RESET ROLE;
-SELECT is((SELECT count(*) FROM public.saved_items), 1::bigint, 'Only B save remains');
+SELECT is((SELECT count(*) FROM public.saved_items WHERE user_id IN('a5555555-5555-4555-8555-555555555555','b5555555-5555-4555-8555-555555555555')), 1::bigint, 'Only B save remains among these fixtures');
 
 INSERT INTO public.saved_items (user_id, listing_id) VALUES ('a5555555-5555-4555-8555-555555555555', 'c5555555-5555-4555-8555-555555555555');
 SELECT set_config('request.jwt.claims', '{"sub":"a5555555-5555-4555-8555-555555555555","role":"authenticated","session_id":"e6666666-6666-4666-8666-666666666666"}', true);

@@ -18,10 +18,18 @@ const uiRoutes = [
   "/account/setup",
   "/email-preview",
   "/saved",
+  "/offers",
+  "/reports",
+  "/moderation",
   "/demo/saved",
   "/sell",
   "/messages",
+  "/messages/reports",
+  "/moderation/messages",
+  "/demo/messages",
   "/moving",
+  "/demo/moving",
+  "/moderation/moving",
   "/terms",
   "/privacy",
   "/safety",
@@ -39,7 +47,8 @@ export default function SiteChrome({
     uiRoutes.includes(pathname) ||
     pathname.startsWith("/item/") ||
     pathname.startsWith("/demo/item/") ||
-    pathname.startsWith("/seller/")
+    pathname.startsWith("/seller/") ||
+    pathname.startsWith("/demo/seller/")
   )
     return <>{children}</>;
   return (

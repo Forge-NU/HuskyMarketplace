@@ -12,6 +12,7 @@ import UIShell from "./UIShell";
 import ProfileAvatar from "./ProfileAvatar";
 import { createClient } from "@/lib/supabase/client";
 import { compressImage } from "@/lib/images/compressImage";
+import { isHeicFile } from "@/lib/images/heic";
 import { loadProfile, saveProfile } from "@/lib/profile/service";
 import {
   loadProfilePhoto,
@@ -93,13 +94,14 @@ export default function AccountProfile({ setup = false }: { setup?: boolean }) {
     setError("");
     try {
       if (
-        !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+        !(
+          ["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+          isHeicFile(file)
+        ) ||
         file.size <= 0 ||
         file.size > 12 * 1024 * 1024
       )
-        throw new Error(
-          "Choose a JPEG, PNG, or WebP photo up to 12 MB. HEIC support is coming later.",
-        );
+        throw new Error("Choose a JPEG, PNG, WebP, or HEIC photo up to 12 MB.");
       const compressed = await compressImage(file, {
         maxWidthOrHeight: 512,
         maxSizeMB: 0.15,
@@ -181,7 +183,11 @@ export default function AccountProfile({ setup = false }: { setup?: boolean }) {
   }
   return (
     <UIShell live>
-      <main className={`${styles.content} ${styles.profileContent}`}>
+      <main
+        tabIndex={-1}
+        id="main-content"
+        className={`${styles.content} ${styles.profileContent}`}
+      >
         <div className={styles.setupLayout}>
           <header className={styles.setupIntro}>
             <p className={styles.eyebrow}>
@@ -193,6 +199,17 @@ export default function AccountProfile({ setup = false }: { setup?: boolean }) {
             </p>
             {!setup && (
               <div className={styles.formActions}>
+                {profile && (
+                  <Link
+                    className={styles.secondaryButton}
+                    href={`/seller/${profile.userId}`}
+                  >
+                    View public profile
+                  </Link>
+                )}
+                <Link className={styles.secondaryButton} href="/reports">
+                  My reports
+                </Link>
                 <Link className={styles.secondaryButton} href="/my-listings">
                   My listings
                 </Link>
@@ -273,7 +290,7 @@ export default function AccountProfile({ setup = false }: { setup?: boolean }) {
                     <input
                       ref={photoInput}
                       type="file"
-                      accept="image/jpeg,image/png,image/webp"
+                      accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
                       onChange={choosePhoto}
                       hidden
                     />
