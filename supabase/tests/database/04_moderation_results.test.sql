@@ -1,7 +1,7 @@
 -- Submitted listings wait for moderation, and only the backend can save a result.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(14);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-0000-0000-000000000000', 'student.a@northeastern.edu');
@@ -92,6 +92,42 @@ select is(
   public.save_moderation_result('a0000000-0000-0000-0000-000000000003', 'allow', null),
   false,
   'A blocked listing cannot be approved by a second worker result'
+);
+
+-- Regression: an approved listing is withdrawn, edited and resubmitted.
+-- The seller withdraws it to a draft (done as the owner role so this test
+-- doesn't depend on the withdraw policy).
+update public.listings set status = 'draft'
+where id = 'a0000000-0000-0000-0000-000000000001';
+
+set local role authenticated;
+select public.save_listing_draft('a0000000-0000-0000-0000-000000000001',
+  '{"title": "Desk lamp and vape pen", "description": "Works great", "price": 15,
+    "category_id": "c1111111-0000-0000-0000-000000000001",
+    "condition": "Good", "location": "West Village"}');
+select public.submit_listing('a0000000-0000-0000-0000-000000000001');
+
+reset role;
+select is(
+  (select moderated_at from public.listings where id = 'a0000000-0000-0000-0000-000000000001'),
+  null,
+  'Resubmitting clears the last moderation time'
+);
+select is(
+  (select array_agg(id) from public.listings_to_moderate()),
+  array['a0000000-0000-0000-0000-000000000001'::uuid],
+  'The worker checks the edited listing again'
+);
+select public.save_moderation_result('a0000000-0000-0000-0000-000000000001', 'block', 'text: tobacco_vapes (vape)');
+select is(
+  (select status from public.listings where id = 'a0000000-0000-0000-0000-000000000001'),
+  'blocked',
+  'The new result applies to the edited listing'
+);
+select is(
+  (select moderated_at is not null from public.listings where id = 'a0000000-0000-0000-0000-000000000003'),
+  true,
+  'Listings that were not resubmitted keep their result'
 );
 
 select * from finish();

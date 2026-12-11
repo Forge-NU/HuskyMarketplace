@@ -2,6 +2,7 @@
 --   1. Two new columns: why a listing was blocked or flagged, and when it was checked.
 --   2. listings_to_moderate: the worker asks for pending listings it hasn't checked yet.
 --   3. save_moderation_result: the worker saves allow / flag / block.
+--   4. Resubmitting a listing clears the last result so the worker checks it again.
 -- Both functions are backend only. Flagged listings stay pending for a moderator.
 
 -- 1.
@@ -62,3 +63,25 @@ $$;
 
 REVOKE ALL ON FUNCTION public.save_moderation_result(uuid, text, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.save_moderation_result(uuid, text, text) TO service_role;
+
+-- 4. A resubmitted listing is new content, so clear the last result and check it again.
+--    (An approved listing can be withdrawn to a draft, edited, and submitted again.)
+CREATE FUNCTION private.reset_moderation_on_submit()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+BEGIN
+    NEW.moderated_at := NULL;
+    NEW.moderation_reason := NULL;
+    RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION private.reset_moderation_on_submit() FROM PUBLIC, anon, authenticated;
+
+CREATE TRIGGER reset_moderation_on_submit
+BEFORE UPDATE OF status ON public.listings
+FOR EACH ROW
+WHEN (old.status IS DISTINCT FROM 'pending' AND new.status = 'pending')
+EXECUTE FUNCTION private.reset_moderation_on_submit();
