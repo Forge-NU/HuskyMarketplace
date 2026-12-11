@@ -42,14 +42,13 @@ for (const account of accounts) {
   const existing = await findUserByEmail(email);
 
   if (existing) {
-    // The address is one of our own demo addresses. Accounts made by an earlier
-    // version only had the user-editable marker, so add the admin-only one.
+    // Only accounts this script created (admin-only marker) are treated as demo.
+    // Anything else at a demo address is left alone and never recorded.
     if (!isDemo(existing)) {
-      const { error } = await supabase.auth.admin.updateUserById(existing.id, {
-        app_metadata: { showcase: true },
-      });
-      if (error)
-        throw new Error(`Could not mark ${account.username}: ${error.message}`);
+      console.log(
+        `skipped  ${account.username}: an account without the demo marker already uses this email`,
+      );
+      continue;
     }
     record(existing.id, account.username);
     console.log(`exists   ${account.username}  ${existing.id}`);

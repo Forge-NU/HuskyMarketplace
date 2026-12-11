@@ -42,8 +42,8 @@ In Git Bash on Windows, use `node.exe` instead of `node` if you see
 
 ## Run on production
 
-Before seeding, run `remove-old-mock-data.sql` once in the production SQL Editor to
-remove the old mock listings and accounts. Run its preview `SELECT` on its own first.
+The old mock listings and accounts were already removed from production
+(see `remove-old-mock-data.sql`).
 
 1. Create `.env.showcase.production.local` with the production URL and the
    production service role key (Supabase dashboard, Project Settings, API keys).
